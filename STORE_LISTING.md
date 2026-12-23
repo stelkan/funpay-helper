@@ -51,3 +51,6 @@
 
 **Privacy Policy URL (после включения GitHub Pages):**
 `https://stelkan.github.io/funpay-helper/privacy.html`
+
+**Telegram-канал сообщества:**
+`https://t.me/funpayhelper_ext`

@@ -941,6 +941,7 @@
           </div>
           <div class="fph-page-hero-actions">
             <input type="search" class="fph-page-search" data-role="globalSearch" placeholder="🔍 Поиск по всем настройкам..." value="${esc(searchQuery)}">
+            <a href="https://t.me/funpayhelper_ext" target="_blank" rel="noopener" class="fph-an-btn is-blue" title="Официальный Telegram-канал: обновления, идеи и поддержка">✈ Telegram</a>
             <button type="button" class="fph-an-btn" data-act="open-cmdk" title="Командная палитра Ctrl+K">⌘ Ctrl+K</button>
           </div>
         </div>
