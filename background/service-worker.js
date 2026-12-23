@@ -76,7 +76,8 @@ const DEFAULT_SETTINGS = {
     statusText: '',
     nickColor: 'default',
     nickFont: 'default',
-    nickEffect: 'none'
+    nickEffect: 'none',
+    customBadge: 'bolt'
   },
   notifications: {
     enabled: true,

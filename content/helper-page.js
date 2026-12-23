@@ -658,22 +658,56 @@
     const colors = Club?.NICK_COLORS || [];
     const fonts = Club?.NICK_FONTS || [];
     const effects = Club?.NICK_EFFECTS || [];
+    const badges = Club?.NICK_BADGES || [];
     const statuses = Club?.STATUS_MODES || [];
 
+    const hasTg = Boolean(st.myTgVerified || st.myRole === 'admin');
+    const curBadge = hasTg ? (club.customBadge || 'bolt') : 'bolt';
+    const curEffect = !hasTg && ['rainbow', 'fire', 'glitch'].includes(club.nickEffect) ? 'none' : (club.nickEffect || 'none');
     const previewProf = {
       nick_color: club.nickColor || 'default',
       nick_font: club.nickFont || 'default',
-      nick_effect: club.nickEffect || 'none'
+      nick_effect: curEffect
     };
     const previewCls = Club?.nickClasses?.(previewProf) || '';
     const cards = defs.filter((d) => d.tab === 'club').map(renderToggleCard).join('');
     const myNick = st.me?.nickname || 'Ваш ник';
     const myAv = st.me?.avatarUrl || '/img/layout/avatar.png';
+    const myUid = Number(st.me?.userId) || 0;
     const isAdmin = st.myRole === 'admin';
+    const badgeEmoji = Club?.getBadgeEmoji?.(curBadge) || '⚡';
+    const previewIcon = isAdmin ? (badgeEmoji !== '⚡' ? `👑${badgeEmoji}` : '👑') : badgeEmoji;
     const curMode = club.statusMode || 'online';
     const curStatusLabel = statuses.find((x) => x.id === curMode)?.label || '🟢 В сети';
+    const botLink = myUid
+      ? `https://t.me/${st.botUsername || 'funpayhelper_ext_bot'}?start=fp_${myUid}`
+      : `https://t.me/${st.botUsername || 'funpayhelper_ext_bot'}`;
 
     return `
+      <div class="fph-page-card fph-tg-perk-card ${hasTg ? 'is-unlocked' : ''}">
+        <div class="fph-page-card-head" style="margin-bottom:0;">
+          <div>
+            <div class="fph-page-card-title">🎁 Бонусы за подписку на Telegram-канал @funpayhelper_ext</div>
+            <div class="fph-page-card-sub">
+              ${
+                hasTg
+                  ? 'Все эксклюзивные эффекты ника (🌈 Радуга, 🔥 Пламя, ⚡ Кибер-глитч) и значки (🔥 💎 🚀 👾 ★) разблокированы для вашего профиля!'
+                  : 'Подпишитесь на наш канал и подтвердите в боте — бесплатно откроются эффекты 🌈 Радуга, 🔥 Пламя, ⚡ Кибер-глитч и выбор значков (🔥 💎 🚀 👾 ★)!'
+              }
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            ${
+              hasTg
+                ? `<span class="fph-live-chip is-on">✓ Бонусы активны</span>
+                   <a href="${esc(st.channelUrl || 'https://t.me/funpayhelper_ext')}" target="_blank" rel="noopener" class="fph-quick-btn">✈ Открыть канал</a>`
+                : `<a href="${esc(botLink)}" target="_blank" rel="noopener" class="fph-an-btn is-blue">✈ Открыть бонусы в боте</a>
+                   <button type="button" class="fph-quick-btn" data-act="check-tg-perks">🔄 Проверить подписку</button>`
+            }
+          </div>
+        </div>
+      </div>
+
       <div class="fph-page-card">
         <div class="fph-page-card-head">
           <div>
@@ -699,7 +733,7 @@
             <div class="fph-club-preview-meta">
               <div class="fph-club-preview-row">
                 <span class="fph-club-preview-nick ${previewCls}">${esc(myNick)}</span>
-                <span class="fph-club-profile-pill ${isAdmin ? 'is-admin' : ''}">${isAdmin ? '👑 Создатель Helper' : '⚡ FunPay Helper'} · ${esc(curStatusLabel)}</span>
+                <span class="fph-club-profile-pill ${isAdmin ? 'is-admin' : hasTg ? 'is-tg' : ''}">${previewIcon} ${isAdmin ? 'Создатель Helper' : hasTg ? 'FunPay Helper · TG' : 'FunPay Helper'} · ${esc(curStatusLabel)}</span>
               </div>
               ${club.statusText ? `<div class="fph-club-preview-status">«${esc(club.statusText)}»</div>` : '<div class="fph-barter-muted" style="font-size:11.5px;">Так ваш ник и статус видят все пользователи FunPay Helper</div>'}
             </div>
@@ -732,12 +766,28 @@
           <div class="fph-club-sublabel">Эффект:</div>
           <div class="fph-choice-row">
             ${effects
-              .map(
-                (e) => `
-              <button type="button" class="fph-choice-btn ${(club.nickEffect || 'none') === e.id ? 'is-selected' : ''}" data-nick-effect="${e.id}">
-                ${(club.nickEffect || 'none') === e.id ? '<span class="fph-check-dot">✓</span>' : ''}${esc(e.label)}
-              </button>`
-              )
+              .map((e) => {
+                const locked = Boolean(e.tgOnly && !hasTg);
+                const selected = !locked && curEffect === e.id;
+                return `
+              <button type="button" class="fph-choice-btn ${selected ? 'is-selected' : ''} ${locked ? 'is-locked' : ''}" data-nick-effect="${e.id}" data-tg-locked="${locked ? '1' : '0'}">
+                ${selected ? '<span class="fph-check-dot">✓</span>' : ''}${esc(e.label)}${locked ? '<span class="fph-tg-lock">🔒 TG</span>' : ''}
+              </button>`;
+              })
+              .join('')}
+          </div>
+
+          <div class="fph-club-sublabel">Значок рядом с ником:</div>
+          <div class="fph-choice-row">
+            ${badges
+              .map((b) => {
+                const locked = Boolean(b.tgOnly && !hasTg);
+                const selected = !locked && curBadge === b.id;
+                return `
+              <button type="button" class="fph-choice-btn ${selected ? 'is-selected' : ''} ${locked ? 'is-locked' : ''}" data-nick-badge="${b.id}" data-tg-locked="${locked ? '1' : '0'}">
+                ${selected ? '<span class="fph-check-dot">✓</span>' : ''}${esc(b.label)}${locked ? '<span class="fph-tg-lock">🔒 TG</span>' : ''}
+              </button>`;
+              })
               .join('')}
           </div>
         </div>
@@ -1369,12 +1419,47 @@
 
     root.querySelectorAll('[data-nick-effect]').forEach((btn) => {
       btn.addEventListener('click', async () => {
+        if (btn.dataset.tgLocked === '1') {
+          latestApi.showToast?.('Этот эффект открывается за подписку на @funpayhelper_ext — нажмите «✈ Открыть бонусы в боте» выше!', 'warn');
+          root.querySelector('.fph-tg-perk-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
         await patchSettings((st) => {
           if (!st.club) st.club = {};
           st.club.nickEffect = btn.dataset.nickEffect;
         });
         window.FPHClub?.syncMyProfile?.(latestSettings, true);
       });
+    });
+
+    root.querySelectorAll('[data-nick-badge]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (btn.dataset.tgLocked === '1') {
+          latestApi.showToast?.('Этот значок открывается за подписку на @funpayhelper_ext — нажмите «✈ Открыть бонусы в боте» выше!', 'warn');
+          root.querySelector('.fph-tg-perk-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        await patchSettings((st) => {
+          if (!st.club) st.club = {};
+          st.club.customBadge = btn.dataset.nickBadge;
+        });
+        window.FPHClub?.syncMyProfile?.(latestSettings, true);
+      });
+    });
+
+    root.querySelector('[data-act="check-tg-perks"]')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      btn.textContent = 'Проверяю...';
+      const ok = await window.FPHClub?.checkTgVerification?.();
+      btn.disabled = false;
+      btn.textContent = '🔄 Проверить подписку';
+      if (ok) {
+        latestApi.showToast?.('🎉 Подписка на Telegram подтверждена! Все бонусные эффекты и значки открыты!', 'success');
+      } else {
+        latestApi.showToast?.('Подписка пока не подтверждена — откройте @funpayhelper_ext_bot и нажмите «Проверить».', 'warn');
+      }
+      renderHelperPage();
     });
 
     root.querySelectorAll('[data-club-status]').forEach((btn) => {

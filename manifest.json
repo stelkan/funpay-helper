@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "FunPay Helper",
-  "version": "3.2.3",
+  "version": "3.3.0",
   "description": "Тёмные Glassmorphism-темы, CRM, аналитика продаж и финансов, шаблоны чата, переводчик, автоподнятие и Клуб для FunPay.",
   "icons": {
     "16": "icons/icon16.png",

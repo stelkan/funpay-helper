@@ -21,11 +21,26 @@
     { id: 'wide', label: 'Широкий' }
   ];
 
+  const TG_CHANNEL_URL = 'https://t.me/funpayhelper_ext';
+  const TG_BOT_USERNAME = 'funpayhelper_ext_bot';
+
   const NICK_EFFECTS = [
     { id: 'none', label: 'Без эффекта' },
     { id: 'glow', label: 'Свечение' },
     { id: 'gradient', label: 'Градиент' },
-    { id: 'pulse', label: 'Пульсация' }
+    { id: 'pulse', label: 'Пульсация' },
+    { id: 'rainbow', label: '🌈 Радуга', tgOnly: true },
+    { id: 'fire', label: '🔥 Пламя', tgOnly: true },
+    { id: 'glitch', label: '⚡ Кибер-глитч', tgOnly: true }
+  ];
+
+  const NICK_BADGES = [
+    { id: 'bolt', icon: '⚡', label: '⚡ Стандарт' },
+    { id: 'fire', icon: '🔥', label: '🔥 Огонь', tgOnly: true },
+    { id: 'gem', icon: '💎', label: '💎 Кристалл', tgOnly: true },
+    { id: 'rocket', icon: '🚀', label: '🚀 Ракета', tgOnly: true },
+    { id: 'alien', icon: '👾', label: '👾 Кибер', tgOnly: true },
+    { id: 'star', icon: '★', label: '★ Звезда', tgOnly: true }
   ];
 
   const STATUS_MODES = [
@@ -47,6 +62,7 @@
   let messages = [];
   let myRole = 'member';
   let myBanned = false;
+  let myTgVerified = false;
   let lastConnectionError = '';
   let connectionState = 'unconfigured'; // 'unconfigured' | 'connecting' | 'connected' | 'error'
   let lastSentAt = 0;
@@ -96,10 +112,20 @@
     return floatingOpen || Boolean(document.querySelector('[data-club-full-chat]'));
   }
 
+  function hasTgPerks() {
+    return Boolean(myTgVerified || myRole === 'admin');
+  }
+
+  function getBadgeEmoji(badgeId) {
+    const found = NICK_BADGES.find((b) => b.id === badgeId);
+    return found ? found.icon : '⚡';
+  }
+
   async function hydrateProfilesFromCache() {
     try {
-      const data = await chrome.storage.local.get(['fphClubProfilesCache', 'fphClubMyRole']);
+      const data = await chrome.storage.local.get(['fphClubProfilesCache', 'fphClubMyRole', 'fphClubMyTgVerified']);
       if (data?.fphClubMyRole) myRole = data.fphClubMyRole;
+      if (typeof data?.fphClubMyTgVerified === 'boolean') myTgVerified = data.fphClubMyTgVerified;
       const cache = data?.fphClubProfilesCache;
       if (cache && Array.isArray(cache.list)) {
         for (const p of cache.list) upsertLocalCache(p);
@@ -116,7 +142,8 @@
     try {
       chrome.storage.local.set({
         fphClubProfilesCache: { updatedAt: Date.now(), list },
-        fphClubMyRole: myRole
+        fphClubMyRole: myRole,
+        fphClubMyTgVerified: myTgVerified
       });
     } catch (_) {}
   }
@@ -263,16 +290,23 @@
           ? 'afk'
           : c.statusMode || 'online';
     const banner = resolvePublicBannerToSend(settings);
+    const unlocked = hasTgPerks();
+    const rawFx = c.nickEffect || 'none';
+    const rawBadge = c.customBadge || 'bolt';
+    const effFx = !unlocked && ['rainbow', 'fire', 'glitch'].includes(rawFx) ? 'none' : rawFx;
+    const effBadge = !unlocked ? 'bolt' : rawBadge;
     return {
       funpay_id: me.userId,
       nickname: me.nickname,
       avatar_url: me.avatarUrl,
       role: myRole,
+      tg_verified: unlocked,
       status_mode: effMode,
       status_text: String(c.statusText || '').trim().slice(0, 60),
       nick_color: c.nickColor || 'default',
       nick_font: c.nickFont || 'default',
-      nick_effect: c.nickEffect || 'none',
+      nick_effect: effFx,
+      custom_badge: effBadge,
       banner_url: banner.url,
       banner_pos_y: banner.posY,
       last_seen: new Date().toISOString()
@@ -309,6 +343,7 @@
       selfProf.nick_color,
       selfProf.nick_font,
       selfProf.nick_effect,
+      selfProf.custom_badge,
       selfProf.banner_url,
       selfProf.banner_pos_y
     ]);
@@ -345,21 +380,28 @@
       p_banner_url: selfProf.banner_url,
       p_banner_pos_y: selfProf.banner_pos_y,
       p_session_token: sessionToken,
-      p_admin_secret: adminSecret
+      p_admin_secret: adminSecret,
+      p_custom_badge: selfProf.custom_badge
     });
 
     if (res.ok && res.data?.ok) {
       lastProfileSyncSig = sig;
       myRole = res.data.role || 'member';
       myBanned = Boolean(res.data.is_banned);
+      myTgVerified = Boolean(res.data.tg_verified || myRole === 'admin');
       selfProf.role = myRole;
+      selfProf.tg_verified = myTgVerified;
       upsertLocalCache(selfProf);
       connectionState = 'connected';
       lastConnectionError = '';
       try {
-        chrome.storage.local.set({ fphClubLastSync: { sig, ts: Date.now() }, fphClubMyRole: myRole });
+        chrome.storage.local.set({
+          fphClubLastSync: { sig, ts: Date.now() },
+          fphClubMyRole: myRole,
+          fphClubMyTgVerified: myTgVerified
+        });
       } catch (_) {}
-      return { ok: true, role: myRole };
+      return { ok: true, role: myRole, tg_verified: myTgVerified };
     }
 
     const errCode = res.data?.error || res.error || 'connection_error';
@@ -389,7 +431,8 @@
       if (selfProf && selfProf.status_mode !== 'hidden') {
         const existingSelf = profilesById.get(selfProf.funpay_id);
         if (existingSelf?.role) myRole = existingSelf.role;
-        upsertLocalCache({ ...selfProf, role: myRole });
+        if (typeof existingSelf?.tg_verified === 'boolean') myTgVerified = existingSelf.tg_verified;
+        upsertLocalCache({ ...selfProf, role: myRole, tg_verified: hasTgPerks() });
       }
       saveProfilesToCache(Array.from(profilesById.values()));
       connectionState = 'connected';
@@ -670,7 +713,9 @@
     if (!profile) return '';
     const on = isOnline(profile);
     const isAdmin = profile.role === 'admin';
-    const icon = isAdmin ? '👑' : '⚡';
+    const customEmoji = getBadgeEmoji(profile.custom_badge);
+    const icon = isAdmin ? (customEmoji !== '⚡' ? `👑${customEmoji}` : '👑') : customEmoji;
+    const isTgSub = Boolean(profile.tg_verified && !isAdmin);
     const statusDot =
       !on
         ? ''
@@ -687,11 +732,16 @@
           : profile.status_mode === 'dnd'
             ? 'Не беспокоить'
             : 'В сети';
-    const tip = `${isAdmin ? 'Создатель FunPay Helper' : 'Пользователь FunPay Helper'} · ${statusLabel}${profile.status_text ? ` — «${profile.status_text}»` : ''}`;
+    const roleDesc = isAdmin
+      ? 'Создатель FunPay Helper'
+      : isTgSub
+        ? 'Подписчик FunPay Helper (TG)'
+        : 'Пользователь FunPay Helper';
+    const tip = `${roleDesc} · ${statusLabel}${profile.status_text ? ` — «${profile.status_text}»` : ''}`;
     if (compact) {
-      return `<span class="fph-club-badge ${isAdmin ? 'is-admin' : ''}" title="${esc(tip)}">${icon}${statusDot}</span>`;
+      return `<span class="fph-club-badge ${isAdmin ? 'is-admin' : isTgSub ? 'is-tg' : ''}" title="${esc(tip)}">${icon}${statusDot}</span>`;
     }
-    return `<span class="fph-club-profile-pill ${isAdmin ? 'is-admin' : ''}" title="${esc(tip)}">${icon} ${isAdmin ? 'Создатель Helper' : 'FunPay Helper'} ${statusDot ? `· ${statusDot} ${esc(statusLabel)}` : ''}${profile.status_text ? ` <em class="fph-club-status-quote">«${esc(profile.status_text)}»</em>` : ''}</span>`;
+    return `<span class="fph-club-profile-pill ${isAdmin ? 'is-admin' : isTgSub ? 'is-tg' : ''}" title="${esc(tip)}">${icon} ${isAdmin ? 'Создатель Helper' : isTgSub ? 'FunPay Helper · TG' : 'FunPay Helper'} ${statusDot ? `· ${statusDot} ${esc(statusLabel)}` : ''}${profile.status_text ? ` <em class="fph-club-status-quote">«${esc(profile.status_text)}»</em>` : ''}</span>`;
   }
 
   function decorateFunPayWithClub(settings = latestSettings) {
@@ -756,7 +806,7 @@
       if (!prof) continue;
 
       const styleTarget = link || el;
-      const badgeSig = `${prof.funpay_id}|${prof.role}|${isOnline(prof) ? '1' : '0'}|${prof.status_mode}|${prof.status_text || ''}|${prof.nick_color}|${prof.nick_font}|${prof.nick_effect}|${settings.club.showPublicStyles !== false}`;
+      const badgeSig = `${prof.funpay_id}|${prof.role}|${prof.tg_verified ? '1' : '0'}|${prof.custom_badge || 'bolt'}|${isOnline(prof) ? '1' : '0'}|${prof.status_mode}|${prof.status_text || ''}|${prof.nick_color}|${prof.nick_font}|${prof.nick_effect}|${settings.club.showPublicStyles !== false}`;
       if (el.dataset.fphClubSig === badgeSig && el.querySelector('.fph-club-badge')) continue;
       el.dataset.fphClubSig = badgeSig;
 
@@ -809,9 +859,12 @@
               .map((m) => {
                 const isMine = Number(m.funpay_id) === me.userId;
                 const isAdmin = m.role === 'admin';
+                const customIcon = m.custom_badge && m.custom_badge !== 'bolt' ? getBadgeEmoji(m.custom_badge) : '';
                 const roleTag = isAdmin
-                  ? '<span class="fph-club-role is-admin">👑 Создатель</span>'
-                  : '';
+                  ? `<span class="fph-club-role is-admin">👑${customIcon} Создатель</span>`
+                  : customIcon
+                    ? `<span class="fph-club-badge is-tg" title="Подписчик Telegram @funpayhelper_ext">${customIcon}</span>`
+                    : '';
                 const replyHtml = m.reply_snippet
                   ? `<div class="fph-club-reply-ref">↩ <b>${esc(m.reply_author)}</b>: ${esc(m.reply_snippet)}</div>`
                   : '';
@@ -1074,6 +1127,12 @@
     }
   }
 
+  async function checkTgVerification() {
+    await fetchProfiles();
+    await syncMyProfile(latestSettings, true);
+    return hasTgPerks();
+  }
+
   function getState() {
     return {
       configured: isConfigured(latestSettings),
@@ -1081,6 +1140,9 @@
       lastConnectionError,
       myRole,
       myBanned,
+      myTgVerified: hasTgPerks(),
+      botUsername: TG_BOT_USERNAME,
+      channelUrl: TG_CHANNEL_URL,
       onlineCount: getOnlineProfiles().length,
       onlineList: getOnlineProfiles(),
       totalKnownUsers: profilesById.size,
@@ -1103,7 +1165,13 @@
     NICK_COLORS,
     NICK_FONTS,
     NICK_EFFECTS,
+    NICK_BADGES,
     STATUS_MODES,
+    TG_CHANNEL_URL,
+    TG_BOT_USERNAME,
+    hasTgPerks,
+    getBadgeEmoji,
+    checkTgVerification,
     initClub,
     activateChat,
     syncMyProfile,

@@ -3368,14 +3368,50 @@ html:not(.fph-dark) .fph-profile-bar {
   animation: fphNickPulse 2.4s ease-in-out infinite;
 }
 
+/* Exclusive Telegram Subscriber Effects */
+.fph-styled-nick.fph-nfx-rainbow {
+  background: linear-gradient(90deg, #ff4d6d, #fbbf24, #34d399, #38bdf8, #a855f7, #f472b6, #ff4d6d) !important;
+  background-size: 260% auto !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  animation: fphNickShift 3.2s linear infinite;
+}
+
+.fph-styled-nick.fph-nfx-fire {
+  background: linear-gradient(180deg, #fef08a 0%, #fb923c 48%, #ef4444 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  animation: fphNickFire 1.8s ease-in-out infinite;
+}
+
+.fph-styled-nick.fph-nfx-glitch {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  animation: fphNickGlitch 2.6s infinite;
+}
+
 @keyframes fphNickShift {
   0%   { background-position: 0% center; }
-  100% { background-position: 200% center; }
+  100% { background-position: 260% center; }
 }
 
 @keyframes fphNickPulse {
   0%, 100% { filter: drop-shadow(0 0 3px var(--fph-nc-a, var(--fph-accent, #5b8cff))); opacity: 1; }
   50%      { filter: drop-shadow(0 0 12px var(--fph-nc-a, var(--fph-accent, #5b8cff))); opacity: 0.85; }
+}
+
+@keyframes fphNickFire {
+  0%, 100% { filter: drop-shadow(0 0 5px rgba(251, 146, 60, 0.78)) drop-shadow(0 -2px 10px rgba(239, 68, 68, 0.55)); }
+  50%      { filter: drop-shadow(0 0 10px rgba(254, 240, 138, 0.92)) drop-shadow(0 -4px 16px rgba(249, 115, 22, 0.75)); }
+}
+
+@keyframes fphNickGlitch {
+  0%, 86%, 100% { text-shadow: -1px 0 #22d3ee, 1px 0 #f43f5e; }
+  88%           { text-shadow: -3px -1px #22d3ee, 3px 1px #f43f5e; }
+  90%           { text-shadow: 2px 1px #22d3ee, -2px -1px #f43f5e; }
+  92%           { text-shadow: -2px 0 #22d3ee, 2px 0 #f43f5e; }
 }
 
 /* Inline FunPay Helper Badge next to usernames */
@@ -3404,6 +3440,13 @@ html:not(.fph-dark) .fph-profile-bar {
   -webkit-text-fill-color: #fde68a !important;
 }
 
+.fph-club-badge.is-tg {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #bae6fd !important;
+  -webkit-text-fill-color: #bae6fd !important;
+}
+
 /* Profile Header Status Pill */
 .fph-club-profile-pill {
   display: inline-flex;
@@ -3427,6 +3470,40 @@ html:not(.fph-dark) .fph-profile-bar {
   border-color: rgba(251, 191, 36, 0.55);
   background: rgba(251, 191, 36, 0.16);
   color: #fef08a !important;
+}
+
+.fph-club-profile-pill.is-tg {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(56, 189, 248, 0.16);
+  color: #e0f2fe !important;
+}
+
+/* Telegram Perks Bonus Card & Locked Tag */
+.fph-tg-perk-card {
+  border-color: rgba(56, 189, 248, 0.38) !important;
+  background: linear-gradient(135deg, rgba(14, 24, 42, 0.82), rgba(20, 14, 30, 0.84)) !important;
+}
+
+.fph-tg-perk-card.is-unlocked {
+  border-color: rgba(52, 211, 153, 0.42) !important;
+}
+
+.fph-choice-btn.is-locked {
+  opacity: 0.82;
+  border-style: dashed;
+}
+
+.fph-tg-lock {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 5px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  background: rgba(56, 189, 248, 0.22);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.45);
 }
 
 .fph-club-status-quote {

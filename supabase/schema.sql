@@ -17,6 +17,9 @@ create table if not exists public.club_profiles (
   nick_color   text not null default 'default',
   nick_font    text not null default 'default',
   nick_effect  text not null default 'none',
+  custom_badge text not null default 'bolt',
+  tg_verified  boolean not null default false,
+  tg_user_id   bigint,
   banner_url   text not null default '',
   banner_pos_y integer not null default 50,
   is_banned    boolean not null default false,
@@ -37,6 +40,7 @@ create table if not exists public.club_messages (
   nick_color    text not null default 'default',
   nick_font     text not null default 'default',
   nick_effect   text not null default 'none',
+  custom_badge  text not null default 'bolt',
   reply_to_id   bigint,
   reply_author  text not null default '',
   reply_snippet text not null default '',
@@ -90,9 +94,10 @@ create policy "No direct access to profile tokens"
 
 -- Удаляем старые сигнатуры RPC перед обновлением
 drop function if exists public.club_upsert_profile(bigint, text, text, text, text, text, text, text, text, integer);
+drop function if exists public.club_upsert_profile(bigint, text, text, text, text, text, text, text, text, integer, text, text);
 drop function if exists public.club_send_message(bigint, text, bigint, text, text);
 
--- 6. RPC: Регистрация / обновление профиля (с защитой session_token + admin_secret)
+-- 6. RPC: Регистрация / обновление профиля (с защитой session_token + admin_secret + TG perks)
 create or replace function public.club_upsert_profile(
   p_funpay_id     bigint,
   p_nickname      text,
@@ -105,7 +110,8 @@ create or replace function public.club_upsert_profile(
   p_banner_url    text default '',
   p_banner_pos_y  integer default 50,
   p_session_token text default '',
-  p_admin_secret  text default ''
+  p_admin_secret  text default '',
+  p_custom_badge  text default 'bolt'
 )
 returns jsonb
 language plpgsql
@@ -119,10 +125,13 @@ declare
   v_clean_banner text := left(trim(coalesce(p_banner_url, '')), 500);
   v_clean_token  text := left(trim(coalesce(p_session_token, '')), 128);
   v_mode         text := case when p_status_mode in ('online','afk','dnd','hidden') then p_status_mode else 'online' end;
+  v_effect       text := left(coalesce(p_nick_effect, 'none'), 24);
+  v_badge        text := left(coalesce(p_custom_badge, 'bolt'), 24);
   v_role         text := 'member';
   v_is_admin_id  boolean := false;
   v_admin_ok     boolean := false;
   v_existing_tok text := null;
+  v_tg_verified  boolean := false;
   v_banned       boolean := false;
 begin
   if p_funpay_id is null or p_funpay_id <= 0 or length(v_clean_nick) < 2 then
@@ -141,8 +150,13 @@ begin
   from public.club_profile_tokens
   where funpay_id = p_funpay_id;
 
+  select coalesce(tg_verified, false) into v_tg_verified
+  from public.club_profiles
+  where funpay_id = p_funpay_id;
+
   if v_is_admin_id then
     v_role := 'admin';
+    v_tg_verified := true;
     if trim(coalesce(p_admin_secret, '')) <> '' then
       select exists (
         select 1 from public.club_admin_secrets
@@ -159,6 +173,17 @@ begin
     if v_existing_tok is not null and v_existing_tok <> v_clean_token then
       return jsonb_build_object('ok', false, 'error', 'token_mismatch');
     end if;
+  end if;
+
+  -- Серверная проверка бонусов за подписку на Telegram
+  if v_badge not in ('bolt', 'fire', 'gem', 'rocket', 'alien', 'star') then
+    v_badge := 'bolt';
+  end if;
+  if not v_tg_verified then
+    if v_effect in ('rainbow', 'fire', 'glitch') then
+      v_effect := 'none';
+    end if;
+    v_badge := 'bolt';
   end if;
 
   -- Санитизация аватара (только FunPay или стандартный /img/)
@@ -179,13 +204,14 @@ begin
 
   insert into public.club_profiles (
     funpay_id, nickname, avatar_url, role, status_mode, status_text,
-    nick_color, nick_font, nick_effect, banner_url, banner_pos_y, last_seen, updated_at
+    nick_color, nick_font, nick_effect, custom_badge, tg_verified,
+    banner_url, banner_pos_y, last_seen, updated_at
   )
   values (
     p_funpay_id, v_clean_nick, v_clean_avatar, v_role, v_mode, v_clean_status,
     left(coalesce(p_nick_color, 'default'), 24),
     left(coalesce(p_nick_font, 'default'), 24),
-    left(coalesce(p_nick_effect, 'none'), 24),
+    v_effect, v_badge, v_tg_verified,
     v_clean_banner,
     greatest(0, least(100, coalesce(p_banner_pos_y, 50))),
     now(), now()
@@ -199,11 +225,13 @@ begin
     nick_color   = excluded.nick_color,
     nick_font    = excluded.nick_font,
     nick_effect  = excluded.nick_effect,
+    custom_badge = excluded.custom_badge,
+    tg_verified  = case when v_role = 'admin' then true else club_profiles.tg_verified end,
     banner_url   = excluded.banner_url,
     banner_pos_y = excluded.banner_pos_y,
     last_seen    = now(),
     updated_at   = now()
-  returning is_banned, role into v_banned, v_role;
+  returning is_banned, role, tg_verified into v_banned, v_role, v_tg_verified;
 
   insert into public.club_profile_tokens (funpay_id, token, updated_at)
   values (p_funpay_id, v_clean_token, now())
@@ -211,7 +239,12 @@ begin
     token      = excluded.token,
     updated_at = now();
 
-  return jsonb_build_object('ok', true, 'role', v_role, 'is_banned', v_banned);
+  return jsonb_build_object(
+    'ok', true,
+    'role', v_role,
+    'is_banned', v_banned,
+    'tg_verified', coalesce(v_tg_verified, false)
+  );
 end;
 $$;
 
@@ -272,12 +305,12 @@ begin
   end if;
 
   insert into public.club_messages (
-    funpay_id, nickname, avatar_url, role, nick_color, nick_font, nick_effect,
+    funpay_id, nickname, avatar_url, role, nick_color, nick_font, nick_effect, custom_badge,
     reply_to_id, reply_author, reply_snippet, body
   )
   values (
     v_prof.funpay_id, v_prof.nickname, v_prof.avatar_url, v_prof.role,
-    v_prof.nick_color, v_prof.nick_font, v_prof.nick_effect,
+    v_prof.nick_color, v_prof.nick_font, v_prof.nick_effect, coalesce(v_prof.custom_badge, 'bolt'),
     p_reply_to_id,
     left(trim(coalesce(p_reply_author, '')), 40),
     left(trim(coalesce(p_reply_snippet, '')), 90),
@@ -335,9 +368,38 @@ begin
 end;
 $$;
 
-grant execute on function public.club_upsert_profile(bigint, text, text, text, text, text, text, text, text, integer, text, text) to anon, authenticated;
+-- 9. Сервисная RPC для Telegram-бота (вызов ТОЛЬКО через service_role Edge Function!)
+create or replace function public.club_set_tg_verified(
+  p_funpay_id  bigint,
+  p_tg_user_id bigint,
+  p_verified   boolean default true
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if p_funpay_id is null or p_funpay_id <= 0 then
+    return jsonb_build_object('ok', false, 'error', 'invalid_funpay_id');
+  end if;
+
+  insert into public.club_profiles (funpay_id, nickname, tg_verified, tg_user_id, updated_at)
+  values (p_funpay_id, 'User #' || p_funpay_id::text, coalesce(p_verified, true), p_tg_user_id, now())
+  on conflict (funpay_id) do update set
+    tg_verified = coalesce(p_verified, true),
+    tg_user_id  = coalesce(p_tg_user_id, club_profiles.tg_user_id),
+    updated_at  = now();
+
+  return jsonb_build_object('ok', true, 'funpay_id', p_funpay_id, 'tg_verified', coalesce(p_verified, true));
+end;
+$$;
+
+grant execute on function public.club_upsert_profile(bigint, text, text, text, text, text, text, text, text, integer, text, text, text) to anon, authenticated;
 grant execute on function public.club_send_message(bigint, text, bigint, text, text, text) to anon, authenticated;
 grant execute on function public.club_moderate(bigint, text, text, bigint, bigint) to anon, authenticated;
+revoke all on function public.club_set_tg_verified(bigint, bigint, boolean) from public, anon, authenticated;
+grant execute on function public.club_set_tg_verified(bigint, bigint, boolean) to service_role;
 
 -- 9. Включаем Realtime для мгновенной доставки сообщений
 do $$
