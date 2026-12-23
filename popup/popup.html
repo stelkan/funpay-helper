@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>FunPay Helper</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <div class="brand-dot">FP</div>
+      <div>
+        <div class="brand-title">FunPay Helper</div>
+        <div class="brand-sub" id="extVersionSub">Помощник продавца</div>
+      </div>
+    </div>
+    <a class="open-fp-btn" href="https://funpay.com/helper" target="_blank" title="Открыть полную вкладку настроек на FunPay">⚡ Центр ↗</a>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="raise">Лоты</button>
+    <button class="tab" data-tab="chat">Чат</button>
+    <button class="tab" data-tab="stats">Стат.</button>
+    <button class="tab" data-tab="appearance">Вид</button>
+  </nav>
+
+  <main class="content">
+    <!-- TAB 1: AUTO-RAISE -->
+    <section class="panel active" id="tab-raise">
+      <div class="card">
+        <div class="row">
+          <div>
+            <div class="label">Автоподнятие лотов</div>
+            <div class="hint">Автоматически поднимает выбранные разделы в фоне</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="raiseEnabled">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Сохранённые разделы</div>
+        <div class="hint mb-8">
+          Откройте страницу своих предложений на FunPay (<code>/lots/.../trade</code>) и нажмите зелёную кнопку <b>«+ В автоподнятие»</b> рядом с заголовком.
+        </div>
+        <div id="nodesList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CHAT -->
+    <section class="panel" id="tab-chat">
+      <div class="card">
+        <div class="row">
+          <div>
+            <div class="label">Панель быстрых шаблонов</div>
+            <div class="hint">Клик — вставить, Shift+клик — отправить</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="showQuickReplies">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div id="templatesList" class="list mt-10"></div>
+
+        <div class="form-stack mt-10">
+          <input type="text" id="newTplLabel" class="input" placeholder="Название кнопки (напр. Реквизиты)">
+          <input type="text" id="newTplText" class="input" placeholder="Текст сообщения...">
+          <button id="btnAddTemplate" class="btn btn-secondary">+ Добавить шаблон</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <div>
+            <div class="label">Автоответчик в открытом чате</div>
+            <div class="hint">Отвечает по ключевым словам в сообщении</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="autoReplyEnabled">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="row mt-10">
+          <label class="label" for="autoReplyCooldown">Пауза на чат (сек)</label>
+          <input type="number" id="autoReplyCooldown" class="input input-sm" min="5" max="3600" value="60">
+        </div>
+
+        <div id="rulesList" class="list mt-10"></div>
+
+        <div class="form-stack mt-10">
+          <input type="text" id="newRuleKeyword" class="input" placeholder="Ключевое слово (напр. тут)">
+          <input type="text" id="newRuleReply" class="input" placeholder="Автоматический ответ...">
+          <button id="btnAddRule" class="btn btn-secondary">+ Добавить правило</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Умный чат и режим AFK</div>
+        <div class="row">
+          <div>
+            <div class="label">Режим «Нет на месте (AFK)»</div>
+            <div class="hint">Отвечает всем входящим в открытом чате</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="afkEnabled">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="form-stack mt-8">
+          <input type="text" id="afkMessage" class="input" placeholder="Текст AFK-ответа...">
+        </div>
+        <div class="row mt-10">
+          <span class="label">Черновики чатов</span>
+          <label class="switch">
+            <input type="checkbox" id="enableDrafts">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="row mt-8">
+          <span class="label">Закрепы и фильтры диалогов</span>
+          <label class="switch">
+            <input type="checkbox" id="enablePinsAndFilters">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="row mt-8">
+          <span class="label">Слэш-команды «/» в поле чата</span>
+          <label class="switch">
+            <input type="checkbox" id="enableSlashCommands">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="row mt-8">
+          <span class="label">Цитаты и быстрые ответы на отзывы</span>
+          <label class="switch">
+            <input type="checkbox" id="enableQuotes">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STATS -->
+    <section class="panel" id="tab-stats">
+      <div class="card">
+        <div class="row">
+          <div>
+            <div class="label">Виджет на странице продаж</div>
+            <div class="hint">Считает выручку на /orders/trade</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="showStatsWidget">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="row mt-8">
+          <div>
+            <div class="label">Статистика покупок</div>
+            <div class="hint">Графики и итоги на /orders/</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="showPurchasesWidget">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="row mt-8">
+          <div>
+            <div class="label">Финансы и прогноз холда 48ч</div>
+            <div class="hint">Доступно сейчас и прогноз вывода на /account/balance</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="showFinanceWidget">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="row mt-10">
+          <label class="label" for="commissionPercent">Учёт комиссии (%)</label>
+          <input type="number" id="commissionPercent" class="input input-sm" min="0" max="99" step="0.5" value="0">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row mb-8">
+          <div class="section-title" style="margin:0;">Сводка продаж</div>
+          <a class="link-btn" href="https://funpay.com/orders/trade" target="_blank">Открыть продажи ↗</a>
+        </div>
+        <div id="statsSummary" class="stats-summary">
+          Откройте страницу <b>Мои продажи</b> на FunPay, чтобы обновить статистику.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: APPEARANCE & NOTIFICATIONS & LOGS -->
+    <section class="panel" id="tab-appearance">
+      <div class="card">
+        <div class="section-title">Внешний вид FunPay</div>
+        <div class="row">
+          <span class="label">Тёмная тема</span>
+          <label class="switch">
+            <input type="checkbox" id="darkEnabled">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="row mt-8">
+          <div>
+            <div class="label">Стекло и обои (Glassmorphism)</div>
+            <div class="hint">Полупрозрачные карточки и фон</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="glassEnabled">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="row mt-8">
+          <label class="label" for="wallpaperPreset">Фон-пресет</label>
+          <select id="wallpaperPreset" class="input input-select" style="width:155px;">
+            <option value="crimson_butterfly">Алая бабочка</option>
+            <option value="anime_sakura">Сакура Аниме</option>
+            <option value="moonlit_sakura">Лунная сакура</option>
+            <option value="shadow_duel">Тень клинка</option>
+            <option value="lunar_katana">Лунная катана</option>
+            <option value="gothic_night">Готическая ночь</option>
+            <option value="snowy_night">Ночной снегопад</option>
+            <option value="aurora">Северное сияние</option>
+            <option value="xmas_tree">Новогодняя ёлка</option>
+            <option value="event_horizon">Горизонт событий</option>
+            <option value="sakura">Сакура</option>
+            <option value="neon_ring">Неоновое кольцо</option>
+            <option value="purple_mountains">Лиловые горы</option>
+            <option value="red_sunset">Красный закат</option>
+            <option value="night_forest">Ночной лес</option>
+            <option value="neon_city">Неоновый город</option>
+            <option value="retrowave">Ретровейв</option>
+            <option value="polar_night">Полярная ночь</option>
+            <option value="firewatch">Firewatch</option>
+          </select>
+        </div>
+        <div class="form-stack mt-8">
+          <input type="text" id="wallpaperUrl" class="input" placeholder="Своя ссылка на обои (https://...jpg/png)">
+        </div>
+        <div class="row mt-8">
+          <label class="label" for="bgDim">Затемнение фона</label>
+          <input type="range" id="bgDim" min="0.1" max="0.85" step="0.05" value="0.42" style="width:140px;">
+        </div>
+        <div class="row mt-8">
+          <span class="label">Компактные таблицы лотов</span>
+          <label class="switch">
+            <input type="checkbox" id="compactTables">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="row mt-8">
+          <span class="label">Подсвечивать непрочитанные чаты</span>
+          <label class="switch">
+            <input type="checkbox" id="highlightUnread">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="row mt-8">
+          <div>
+            <div class="label">Режим стримера / приватности</div>
+            <div class="hint">Размывает баланс и ники (Alt+P)</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="privacyMode">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="row mt-8">
+          <label class="label" for="ambientEffect">Живой эффект фона</label>
+          <select id="ambientEffect" class="input input-select" style="width:155px;">
+            <option value="none">Выключено</option>
+            <option value="snow">❄ Снег</option>
+            <option value="sakura">🌸 Лепестки сакуры</option>
+            <option value="sparks">✨ Искры</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row mb-8">
+          <div class="section-title" style="margin:0;">Палитра интерфейса</div>
+          <button id="btnResetPalette" class="link-btn">К теме</button>
+        </div>
+        <div class="row">
+          <div>
+            <div class="label">Своя палитра отдельно от обоев</div>
+            <div class="hint">Оставляет выбранные цвета при смене обоев/темы</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="paletteCustomMode">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div id="paletteSwatches" class="palette-swatches mt-10">
+          <button type="button" class="palette-swatch" data-pal-accent="#e11d48" data-pal-glass="#140a10" style="--sw:#e11d48" title="Алый"></button>
+          <button type="button" class="palette-swatch" data-pal-accent="#f472b6" data-pal-glass="#180e18" style="--sw:#f472b6" title="Сакура"></button>
+          <button type="button" class="palette-swatch" data-pal-accent="#a855f7" data-pal-glass="#120c1d" style="--sw:#a855f7" title="Фиолет"></button>
+          <button type="button" class="palette-swatch" data-pal-accent="#5b8cff" data-pal-glass="#0c1220" style="--sw:#5b8cff" title="Неон-синий"></button>
+          <button type="button" class="palette-swatch" data-pal-accent="#22d3ee" data-pal-glass="#08141c" style="--sw:#22d3ee" title="Бирюза"></button>
+          <button type="button" class="palette-swatch" data-pal-accent="#34d399" data-pal-glass="#091612" style="--sw:#34d399" title="Изумруд"></button>
+          <button type="button" class="palette-swatch" data-pal-accent="#f59e0b" data-pal-glass="#17120a" style="--sw:#f59e0b" title="Золото"></button>
+          <button type="button" class="palette-swatch" data-pal-accent="#e2e8f0" data-pal-glass="#0f1116" style="--sw:#e2e8f0" title="Монохром"></button>
+        </div>
+        <div class="color-grid mt-10">
+          <label class="color-item">
+            <span>Акцент</span>
+            <input type="color" id="paletteAccent" value="#e11d48">
+          </label>
+          <label class="color-item">
+            <span>Стекло</span>
+            <input type="color" id="paletteGlassColor" value="#120b12">
+          </label>
+          <label class="color-item">
+            <span>Текст</span>
+            <input type="color" id="paletteTextColor" value="#e6eaf2">
+          </label>
+        </div>
+        <div class="row mt-10">
+          <label class="label" for="paletteGlassOpacity">Плотность стекла</label>
+          <input type="range" id="paletteGlassOpacity" min="0.35" max="0.94" step="0.02" value="0.74" style="width:140px;">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Уведомления</div>
+        <div class="row">
+          <span class="label">Уведомления браузера</span>
+          <label class="switch">
+            <input type="checkbox" id="notifEnabled">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="row mt-8">
+          <span class="label">Новые сообщения</span>
+          <label class="switch">
+            <input type="checkbox" id="notifMessage">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="row mt-8">
+          <span class="label">Новые заказы</span>
+          <label class="switch">
+            <input type="checkbox" id="notifOrder">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="row mt-8">
+          <span class="label">Успешное автоподнятие</span>
+          <label class="switch">
+            <input type="checkbox" id="notifRaise">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="row mt-8">
+          <span class="label">Звуковой сигнал</span>
+          <label class="switch">
+            <input type="checkbox" id="notifSound">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="row mt-8">
+          <label class="label" for="messageSound">Звук сообщения</label>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <select id="messageSound" class="input input-select" style="width:128px;">
+              <option value="chime">Колокольчик</option>
+              <option value="crystal">Кристалл</option>
+              <option value="drop">Капля</option>
+              <option value="retro">Ретро 8-bit</option>
+              <option value="cash">Касса</option>
+              <option value="custom">🎵 Свой звук</option>
+              <option value="none">Без звука</option>
+            </select>
+            <button type="button" id="btnTestMsgSound" class="btn btn-secondary" style="padding:5px 8px;width:auto;" title="Прослушать">▶</button>
+          </div>
+        </div>
+        <div class="row mt-8">
+          <label class="label" for="orderSound">Звук заказа</label>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <select id="orderSound" class="input input-select" style="width:128px;">
+              <option value="cash">Касса</option>
+              <option value="crystal">Кристалл</option>
+              <option value="chime">Колокольчик</option>
+              <option value="drop">Капля</option>
+              <option value="retro">Ретро 8-bit</option>
+              <option value="custom">🎵 Свой звук</option>
+              <option value="none">Без звука</option>
+            </select>
+            <button type="button" id="btnTestOrderSound" class="btn btn-secondary" style="padding:5px 8px;width:auto;" title="Прослушать">▶</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Резервная копия (JSON)</div>
+        <div class="hint mb-8">Сохраняет темы, баннер, шаблоны, автоответы и CRM-заметки клиентов.</div>
+        <div class="actions-row" style="display:flex;gap:8px;">
+          <button id="btnExportBackup" class="btn btn-primary" style="flex:1;">Экспорт JSON</button>
+          <button id="btnImportBackup" class="btn btn-secondary" style="flex:1;">Импорт JSON</button>
+          <input type="file" id="importBackupFile" accept=".json,application/json" style="display:none;">
+        </div>
+        <div id="backupStatus" class="status-box mt-8" style="display:none;"></div>
+      </div>
+
+      <div class="card">
+        <div class="row mb-8">
+          <div class="section-title" style="margin:0;">Журнал событий</div>
+          <button id="btnClearLogs" class="link-btn">Очистить</button>
+        </div>
+        <div id="logsList" class="logs-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>

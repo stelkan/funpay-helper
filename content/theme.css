@@ -1,0 +1,1676 @@
+/* FunPay Helper — Dark Theme, Glassmorphism & UI Polish */
+
+/* =========================================================================
+   1. Base Dark Theme Variables & Typography
+   ========================================================================= */
+
+html.fph-dark {
+  color-scheme: dark;
+  --fph-bg: #111318;
+  --fph-surface: #181c24;
+  --fph-surface-2: #202632;
+  --fph-border: #262e3d;
+  --fph-text: #f1f5f9;
+  --fph-text-muted: #94a3b8;
+  --fph-accent: #5b8cff;
+  --fph-accent-hover: #749fff;
+  --fph-accent-soft: rgba(91, 140, 255, 0.18);
+  --fph-on-accent: #ffffff;
+  --fph-success: #34d399;
+  --fph-warning: #fbbf24;
+  --fph-danger: #f87171;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html.fph-dark,
+html.fph-dark body,
+html.fph-dark body.bg-light-color,
+html.fph-dark .wrapper,
+html.fph-dark .wrapper-content,
+html.fph-dark #content-body,
+html.fph-dark #content,
+html.fph-dark .page-content,
+html.fph-dark .page-content-full,
+html.fph-dark .bg-white,
+html.fph-dark .bg-light,
+html.fph-dark .bg-light-color,
+html.fph-dark .cd-forward,
+html.fph-dark .content-with-cd,
+html.fph-dark .content-with-cd-wide,
+html.fph-dark .promo-cd,
+html.fph-dark .promo-games,
+html.fph-dark .promo-games-all,
+html.fph-dark .promo-header,
+html.fph-dark .content-promo,
+html.fph-dark .profile-body,
+html.fph-dark .profile-offers,
+html.fph-dark .profile-reviews {
+  background-color: var(--fph-bg) !important;
+  color: var(--fph-text) !important;
+}
+
+html.fph-dark .cd-forward::before,
+html.fph-dark .cd-forward::after,
+html.fph-dark .promo-cd::before,
+html.fph-dark .promo-cd::after,
+html.fph-dark .promo-games::before,
+html.fph-dark .promo-games::after {
+  background-color: var(--fph-bg) !important;
+  border-color: var(--fph-border) !important;
+}
+
+html.fph-dark h1,
+html.fph-dark h2,
+html.fph-dark h3,
+html.fph-dark h4,
+html.fph-dark .page-header,
+html.fph-dark .tc-desc-text,
+html.fph-dark .tc-price,
+html.fph-dark .tc-order,
+html.fph-dark .tc-amount,
+html.fph-dark .tc-server,
+html.fph-dark .media-user-name,
+html.fph-dark .rating-value,
+html.fph-dark .review-item-text,
+html.fph-dark .chat-msg-text {
+  color: var(--fph-text) !important;
+}
+
+html.fph-dark h5,
+html.fph-dark .text-muted,
+html.fph-dark .tc-header,
+html.fph-dark .tc-header > div,
+html.fph-dark .tc-date-time,
+html.fph-dark .tc-date-left,
+html.fph-dark .media-user-status,
+html.fph-dark .contact-item-message,
+html.fph-dark .contact-item-time,
+html.fph-dark .order-desc .text-muted {
+  color: var(--fph-text-muted) !important;
+}
+
+html.fph-dark a {
+  color: var(--fph-accent);
+}
+
+html.fph-dark a:hover {
+  color: var(--fph-accent-hover);
+}
+
+/* =========================================================================
+   2. Header, Navbar, Logo, Search & Dropdowns
+   ========================================================================= */
+
+html.fph-dark header,
+html.fph-dark #header {
+  position: relative;
+  z-index: 1030 !important;
+}
+
+html.fph-dark header,
+html.fph-dark #header,
+html.fph-dark .wrapper-header,
+html.fph-dark .wrapper-footer,
+html.fph-dark .navbar,
+html.fph-dark .navbar-default,
+html.fph-dark .header,
+html.fph-dark footer,
+html.fph-dark .footer {
+  background-color: var(--fph-surface) !important;
+  border-color: var(--fph-border) !important;
+  color: var(--fph-text) !important;
+  box-shadow: none !important;
+}
+
+/* Crisp pure-white FunPay logo on dark navbar (no hue artifacts) */
+html.fph-dark .navbar-brand img,
+html.fph-dark .logo-color {
+  filter: brightness(0) invert(1) opacity(0.95) !important;
+}
+
+/* Unified search bar in navbar */
+html.fph-dark .navbar-form.promo-games-filter {
+  display: inline-flex !important;
+  align-items: center;
+  background-color: var(--fph-surface-2) !important;
+  border: 1px solid var(--fph-border) !important;
+  border-radius: 8px !important;
+  padding: 0 4px 0 0 !important;
+  margin-top: 9px !important;
+  margin-bottom: 9px !important;
+}
+
+html.fph-dark .navbar-form.promo-games-filter .form-group {
+  background-color: transparent !important;
+  border: none !important;
+  margin: 0 !important;
+  overflow: visible !important;
+}
+
+html.fph-dark .navbar-form .form-control,
+html.fph-dark .navbar-form input[type="text"],
+html.fph-dark .navbar-form input[type="search"] {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--fph-text) !important;
+  height: 32px !important;
+  padding: 4px 8px 4px 12px !important;
+}
+
+html.fph-dark .navbar-form button,
+html.fph-dark .navbar-form .search-btn,
+html.fph-dark .navbar-form .btn {
+  background-color: transparent !important;
+  border: none !important;
+  color: var(--fph-text-muted) !important;
+  box-shadow: none !important;
+  padding: 4px 8px !important;
+}
+
+html.fph-dark .navbar-form button:hover,
+html.fph-dark .navbar-form .search-btn:hover {
+  color: var(--fph-text) !important;
+}
+
+html.fph-dark .navbar-default .navbar-nav > li > a {
+  background-color: transparent !important;
+  color: rgba(226, 232, 240, 0.68) !important;
+  transition: color 0.15s ease !important;
+}
+
+html.fph-dark .navbar-default .navbar-nav > li > a:hover,
+html.fph-dark .navbar-default .navbar-nav > li > a:focus,
+html.fph-dark .navbar-default .navbar-nav > .open > a,
+html.fph-dark .navbar-default .navbar-nav > .open > a:hover,
+html.fph-dark .navbar-default .navbar-nav > .open > a:focus {
+  background-color: transparent !important;
+  color: #ffffff !important;
+}
+
+html.fph-dark .navbar-default .navbar-nav > .active > a,
+html.fph-dark .navbar-default .navbar-nav > .active > a:hover,
+html.fph-dark .navbar-default .navbar-nav > .active > a:focus {
+  background-color: transparent !important;
+  color: #ffffff !important;
+}
+
+/* Solid dark glass dropdown menu — no white dividers, no text bleed-through */
+html.fph-dark .dropdown-menu {
+  background-color: rgba(15, 20, 32, 0.97) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6) !important;
+  padding: 6px 0 !important;
+  z-index: 1060 !important;
+  color: var(--fph-text) !important;
+}
+
+html.fph-dark .dropdown-menu > li,
+html.fph-dark .dropdown-menu > li > a {
+  border-color: rgba(255, 255, 255, 0.07) !important;
+  color: var(--fph-text) !important;
+}
+
+html.fph-dark .dropdown-menu > li > a:hover,
+html.fph-dark .dropdown-menu > li > a:focus {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+}
+
+html.fph-dark .dropdown-menu .divider {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html.fph-dark .dropdown-menu .user-link-dropdown .user-link-name {
+  color: #f8fafc !important;
+  font-weight: 700 !important;
+}
+
+html.fph-dark .dropdown-menu .user-link-dropdown .user-link-desc {
+  color: var(--fph-text-muted) !important;
+}
+
+html.fph-dark .badge-balance,
+html.fph-dark .navbar .badge {
+  background-color: var(--fph-surface-2) !important;
+  color: var(--fph-text) !important;
+  border: 1px solid var(--fph-border) !important;
+}
+
+/* =========================================================================
+   3. Homepage Game Directory (Clean Unified Glass Container)
+   ========================================================================= */
+
+html.fph-dark .promo-game-list {
+  background-color: var(--fph-surface) !important;
+  border: 1px solid var(--fph-border) !important;
+  border-radius: 14px !important;
+  padding: 18px 22px !important;
+  margin-bottom: 18px !important;
+}
+
+html.fph-dark .promo-game-item {
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 6px 8px !important;
+  transition: background-color 0.15s ease;
+}
+
+html.fph-dark .promo-game-item:hover {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+html.fph-dark .promo-game-item .game-title,
+html.fph-dark .promo-game-item .game-title a {
+  color: #f8fafc !important;
+  font-weight: 700 !important;
+}
+
+html.fph-dark .promo-game-item .game-title a:hover {
+  color: var(--fph-accent) !important;
+}
+
+html.fph-dark .promo-game-item .list-inline a,
+html.fph-dark .promo-game-item ul li a {
+  color: #94a3b8 !important;
+}
+
+html.fph-dark .promo-game-item .list-inline a:hover,
+html.fph-dark .promo-game-item ul li a:hover {
+  color: var(--fph-accent) !important;
+}
+
+html.fph-dark .promo-game-item .btn-group .btn,
+html.fph-dark .promo-game-item .btn {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #cbd5e1 !important;
+}
+
+html.fph-dark .promo-game-item .btn.active,
+html.fph-dark .promo-game-item .btn-primary {
+  background-color: var(--fph-accent) !important;
+  border-color: var(--fph-accent) !important;
+  color: #ffffff !important;
+}
+
+html.fph-dark .promo-games-all .promo-game-list-title,
+html.fph-dark .promo-games-all .alphabet,
+html.fph-dark .promo-games-all .alphabet a,
+html.fph-dark .promo-game-list-header {
+  color: #cbd5e1 !important;
+}
+
+/* =========================================================================
+   4. Offers, Tables, Reviews & Dividers (Zero White Lines)
+   ========================================================================= */
+
+html.fph-dark .offer,
+html.fph-dark .tc,
+html.fph-dark .review-container,
+html.fph-dark .rating-full-container,
+html.fph-dark .showcase-filters,
+html.fph-dark .panel,
+html.fph-dark .well,
+html.fph-dark .modal-content,
+html.fph-dark .param-item,
+html.fph-dark .media-user-info,
+html.fph-dark .param-list,
+html.fph-dark .table,
+html.fph-dark .table > tbody > tr > td,
+html.fph-dark .table > thead > tr > th,
+html.fph-dark .list-group-item,
+html.fph-dark .nav-tabs > li.active > a,
+html.fph-dark .pagination > li > a,
+html.fph-dark .pagination > li > span {
+  background-color: var(--fph-surface) !important;
+  border-color: var(--fph-border) !important;
+  color: var(--fph-text) !important;
+}
+
+/* Reviews section: clean spacing & theme-matched seller reply box */
+html.fph-dark .review-container {
+  padding: 14px 16px !important;
+  margin-bottom: 10px !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--fph-border) !important;
+}
+
+html.fph-dark .review-item,
+html.fph-dark .review-item-row,
+html.fph-dark .review-compiled-review,
+html.fph-dark .review-item-text,
+html.fph-dark .dyn-table {
+  background-color: transparent !important;
+  border: none !important;
+}
+
+html.fph-dark .review-item-answer,
+html.fph-dark .review-compiled-reply {
+  background-color: rgba(255, 255, 255, 0.045) !important;
+  border: none !important;
+  border-left: 3px solid var(--fph-accent) !important;
+  border-radius: 0 8px 8px 0 !important;
+  padding: 10px 14px !important;
+  margin-top: 8px !important;
+  color: var(--fph-text) !important;
+}
+
+html.fph-dark .review-item-answer-title,
+html.fph-dark .review-item-answer h5,
+html.fph-dark .review-item-detail,
+html.fph-dark .review-item-date {
+  color: var(--fph-text-muted) !important;
+}
+
+html.fph-dark .offer {
+  border-radius: 12px !important;
+  padding: 14px 16px !important;
+  border: 1px solid var(--fph-border) !important;
+  margin-bottom: 16px !important;
+}
+
+/* Eliminate inner white line under "Услуги Stalcraft" inside .offer */
+html.fph-dark .offer .offer-list-title-container,
+html.fph-dark .offer .offer-list-title,
+html.fph-dark .offer .tc {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html.fph-dark .offer *,
+html.fph-dark .offer *::before,
+html.fph-dark .offer *::after {
+  border-color: var(--fph-border) !important;
+}
+
+html.fph-dark .offer-list-title-container::before,
+html.fph-dark .offer-list-title-container::after,
+html.fph-dark .offer-list-title::before,
+html.fph-dark .offer-list-title::after,
+html.fph-dark .tc::before,
+html.fph-dark .tc::after,
+html.fph-dark .tc-header::before,
+html.fph-dark .tc-header::after,
+html.fph-dark .tc-item::before,
+html.fph-dark .tc-item::after {
+  background-color: transparent !important;
+  border-color: var(--fph-border) !important;
+}
+
+html.fph-dark hr,
+html.fph-dark .page-header,
+html.fph-dark .tc-header,
+html.fph-dark .tc-header > div,
+html.fph-dark .tc-item,
+html.fph-dark .tc-item > div,
+html.fph-dark .tc-item + .tc-item,
+html.fph-dark .tc-item + .tc-item > div,
+html.fph-dark .contact-item,
+html.fph-dark .contact-item + .contact-item,
+html.fph-dark .chat-full-header,
+html.fph-dark .chat-header,
+html.fph-dark .chat-form,
+html.fph-dark .review-item,
+html.fph-dark .nav-tabs,
+html.fph-dark .nav-tabs > li > a,
+html.fph-dark .modal-header,
+html.fph-dark .modal-footer {
+  border-color: var(--fph-border) !important;
+  box-shadow: none !important;
+}
+
+html.fph-dark .tc-header,
+html.fph-dark .tc-item,
+html.fph-dark .contact-item,
+html.fph-dark .review-item {
+  background-color: transparent !important;
+  color: var(--fph-text) !important;
+}
+
+html.fph-dark .tc-item:hover,
+html.fph-dark .contact-item:hover {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+html.fph-dark .contact-item.active {
+  background-color: rgba(91, 140, 255, 0.16) !important;
+}
+
+/* =========================================================================
+   5. Forms, Buttons & Alerts
+   ========================================================================= */
+
+html.fph-dark .form-control,
+html.fph-dark input[type="text"],
+html.fph-dark input[type="search"],
+html.fph-dark input[type="number"],
+html.fph-dark textarea,
+html.fph-dark select {
+  background-color: var(--fph-surface-2) !important;
+  border-color: var(--fph-border) !important;
+  color: var(--fph-text) !important;
+}
+
+html.fph-dark .form-control::placeholder {
+  color: var(--fph-text-muted) !important;
+}
+
+html.fph-dark .btn-default,
+html.fph-dark .btn-gray,
+html.fph-dark .btn-white,
+html.fph-dark .chat-header .btn:not(.btn-success):not(.btn-primary):not(.btn-danger):not(.btn-warning),
+html.fph-dark .chat-header .dropdown-toggle {
+  background-color: var(--fph-surface-2) !important;
+  border-color: var(--fph-border) !important;
+  color: var(--fph-text) !important;
+}
+
+html.fph-dark .btn-default:hover,
+html.fph-dark .btn-gray:hover,
+html.fph-dark .btn-white:hover {
+  background-color: #2a3242 !important;
+}
+
+html.fph-dark .alert,
+html.fph-dark .alert-info,
+html.fph-dark .alert-with-icon,
+html.fph-dark .chat-msg-item .alert,
+html.fph-dark .chat-msg-system,
+html.fph-dark .chat-msg-body .alert {
+  background-color: rgba(91, 140, 255, 0.10) !important;
+  border: 1px solid rgba(91, 140, 255, 0.28) !important;
+  color: var(--fph-text) !important;
+}
+
+html.fph-dark .alert-success {
+  background-color: rgba(52, 211, 153, 0.10) !important;
+  border-color: rgba(52, 211, 153, 0.3) !important;
+}
+
+html.fph-dark .alert-warning {
+  background-color: rgba(251, 191, 36, 0.10) !important;
+  border-color: rgba(251, 191, 36, 0.3) !important;
+}
+
+html.fph-dark .alert-danger {
+  background-color: rgba(248, 113, 113, 0.10) !important;
+  border-color: rgba(248, 113, 113, 0.3) !important;
+}
+
+html.fph-dark .alert a {
+  color: var(--fph-accent) !important;
+}
+
+/* =========================================================================
+   6. Chat Base Dark Theme & Scrollbars
+   ========================================================================= */
+
+html.fph-dark .chat,
+html.fph-dark .chat-float,
+html.fph-dark .chat-full,
+html.fph-dark .chat-full-container,
+html.fph-dark .chat-full .chat,
+html.fph-dark .chat-full .chat-contacts,
+html.fph-dark .chat-full .chat-detail,
+html.fph-dark .chat-detail-list,
+html.fph-dark .chat-message-container,
+html.fph-dark .chat-contacts,
+html.fph-dark .contact-list,
+html.fph-dark .chat-message-list,
+html.fph-dark .chat-msg-list {
+  background-color: var(--fph-surface) !important;
+  border-color: var(--fph-border) !important;
+  box-shadow: none !important;
+}
+
+html.fph-dark .chat *,
+html.fph-dark .chat *::before,
+html.fph-dark .chat *::after,
+html.fph-dark .chat-full *,
+html.fph-dark .chat-full *::before,
+html.fph-dark .chat-full *::after {
+  border-color: var(--fph-border);
+}
+
+html.fph-dark .chat-header,
+html.fph-dark .chat-form,
+html.fph-dark .modal-header,
+html.fph-dark .modal-footer {
+  background-color: var(--fph-surface-2) !important;
+  border-color: var(--fph-border) !important;
+}
+
+html.fph-dark .chat-form-btn .btn,
+html.fph-dark .chat-form-btn button,
+html.fph-dark .chat-form .btn-round {
+  background-color: var(--fph-accent) !important;
+  border-color: var(--fph-accent) !important;
+  color: #ffffff !important;
+}
+
+html.fph-dark .chat-form-btn .btn:hover,
+html.fph-dark .chat-form-btn button:hover {
+  background-color: var(--fph-accent-hover) !important;
+}
+
+html.fph-dark .chat-form-btn .btn svg,
+html.fph-dark .chat-form-btn button svg,
+html.fph-dark .chat-form-btn .btn i {
+  color: #ffffff !important;
+  fill: #ffffff !important;
+}
+
+html.fph-dark .chat-form-attach .btn,
+html.fph-dark .chat-btn-image {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  color: var(--fph-text-muted) !important;
+}
+
+html.fph-dark .chat-form-attach .btn:hover,
+html.fph-dark .chat-btn-image:hover {
+  color: var(--fph-text) !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html.fph-dark .chat-form-input {
+  background-color: transparent !important;
+  border-color: var(--fph-border) !important;
+}
+
+/* Message timestamp (e.g. "29.11.26") */
+html.fph-dark .chat-msg-date {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--fph-text-muted) !important;
+  padding: 0 !important;
+}
+
+/* Day separator (e.g. "27 ноября") — transparent row with fading side lines & floating glass pill */
+html.fph-dark .chat-message-list-date {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  margin: 14px 0 10px !important;
+  padding: 0 !important;
+}
+
+html.fph-dark .chat-message-list-date::before,
+html.fph-dark .chat-message-list-date::after {
+  content: "" !important;
+  position: static !important;
+  display: block !important;
+  flex: 1 1 0% !important;
+  height: 1px !important;
+  width: auto !important;
+  margin: 0 !important;
+  border: none !important;
+  background: linear-gradient(to right, transparent, var(--fph-border), transparent) !important;
+  opacity: 0.75;
+}
+
+html.fph-dark .chat-message-list-date .inside {
+  position: static !important;
+  display: inline-block !important;
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid var(--fph-border) !important;
+  border-radius: 999px !important;
+  padding: 2px 12px !important;
+  font-size: 11.5px !important;
+  line-height: 1.5 !important;
+  color: var(--fph-text-muted) !important;
+  box-shadow: none !important;
+  white-space: nowrap !important;
+}
+
+/* Compact & Unread helpers */
+html.fph-compact .tc-item {
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+
+html.fph-highlight-unread .contact-item.unread {
+  border-left: 3px solid var(--fph-accent) !important;
+  background-color: rgba(91, 140, 255, 0.12) !important;
+}
+
+/* Scrollbars — reset standard scrollbar-* back to auto so Chromium uses custom ::-webkit-scrollbar */
+html.fph-dark,
+html.fph-dark *,
+html.fph-dark .custom-scroll,
+html.fph-dark .contact-list,
+html.fph-dark .chat-message-list {
+  scrollbar-width: auto !important;
+  scrollbar-color: auto !important;
+}
+
+html.fph-dark::-webkit-scrollbar,
+html.fph-dark *::-webkit-scrollbar {
+  width: 6px !important;
+  height: 6px !important;
+  background: transparent !important;
+}
+
+html.fph-dark::-webkit-scrollbar-button,
+html.fph-dark *::-webkit-scrollbar-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+html.fph-dark::-webkit-scrollbar-track,
+html.fph-dark *::-webkit-scrollbar-track,
+html.fph-dark::-webkit-scrollbar-track-piece,
+html.fph-dark *::-webkit-scrollbar-track-piece,
+html.fph-dark::-webkit-scrollbar-corner,
+html.fph-dark *::-webkit-scrollbar-corner {
+  background: transparent !important;
+  border: none !important;
+}
+
+html.fph-dark::-webkit-scrollbar-thumb,
+html.fph-dark *::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--fph-accent, #5b8cff) 38%, rgba(255, 255, 255, 0.14)) !important;
+  border-radius: 999px !important;
+  border: 1px solid transparent !important;
+  background-clip: padding-box !important;
+}
+
+html.fph-dark::-webkit-scrollbar-thumb:hover,
+html.fph-dark *::-webkit-scrollbar-thumb:hover {
+  background: var(--fph-accent, #5b8cff) !important;
+}
+
+html.fph-dark::-webkit-scrollbar-thumb:active,
+html.fph-dark *::-webkit-scrollbar-thumb:active {
+  background: var(--fph-accent-hover, #4a78f0) !important;
+}
+
+html.fph-dark input[type="range"] {
+  accent-color: var(--fph-accent, #5b8cff) !important;
+}
+
+html.fph-dark .scrollbar-track,
+html.fph-dark .scroll-element,
+html.fph-dark .scroll-element_outer,
+html.fph-dark .scroll-element_track,
+html.fph-dark .ps__rail-y,
+html.fph-dark .ps__rail-x {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+html.fph-dark .scroll-bar,
+html.fph-dark .scrollbar-thumb,
+html.fph-dark .ps__thumb-y,
+html.fph-dark .ps__thumb-x {
+  background: color-mix(in srgb, var(--fph-accent, #5b8cff) 45%, rgba(255, 255, 255, 0.14)) !important;
+  border-radius: 999px !important;
+}
+
+/* =========================================================================
+   7. Glassmorphism & Custom Wallpaper Overrides (Always Last in Cascade!)
+   ========================================================================= */
+
+html.fph-dark.fph-glass {
+  --fph-glass-bg: rgba(12, 17, 28, 0.72);
+  --fph-glass-bg-strong: rgba(10, 14, 24, 0.84);
+  --fph-glass-border: rgba(255, 255, 255, 0.09);
+  --fph-surface: var(--fph-glass-bg);
+  --fph-surface-2: rgba(0, 0, 0, 0.28);
+  --fph-border: var(--fph-glass-border);
+  --fph-wallpaper: radial-gradient(circle at 18% 22%, rgba(56, 189, 248, 0.34), transparent 46%),
+    radial-gradient(circle at 75% 18%, rgba(52, 211, 153, 0.30), transparent 48%),
+    radial-gradient(circle at 52% 72%, rgba(168, 85, 247, 0.32), transparent 52%),
+    radial-gradient(circle at 85% 82%, rgba(236, 72, 153, 0.24), transparent 46%),
+    linear-gradient(135deg, #070b14 0%, #0d1628 45%, #120f24 100%);
+  --fph-bg-dim: 0.36;
+}
+
+html.fph-dark.fph-glass body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(6, 10, 18, var(--fph-bg-dim)), rgba(6, 10, 18, var(--fph-bg-dim))),
+    var(--fph-wallpaper);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: translateZ(0);
+  pointer-events: none;
+}
+
+html.fph-dark.fph-glass body::after {
+  content: none;
+  display: none;
+}
+
+/* Transparent structural wrappers so wallpaper shines through */
+html.fph-dark.fph-glass,
+html.fph-dark.fph-glass body,
+html.fph-dark.fph-glass body.bg-light-color,
+html.fph-dark.fph-glass .wrapper,
+html.fph-dark.fph-glass .wrapper-content,
+html.fph-dark.fph-glass #content-body,
+html.fph-dark.fph-glass #content,
+html.fph-dark.fph-glass .page-content,
+html.fph-dark.fph-glass .page-content-full,
+html.fph-dark.fph-glass .bg-white,
+html.fph-dark.fph-glass .bg-light,
+html.fph-dark.fph-glass .bg-light-color,
+html.fph-dark.fph-glass .cd-forward,
+html.fph-dark.fph-glass .content-with-cd,
+html.fph-dark.fph-glass .content-with-cd-wide,
+html.fph-dark.fph-glass .promo-cd,
+html.fph-dark.fph-glass .promo-games,
+html.fph-dark.fph-glass .promo-games-all,
+html.fph-dark.fph-glass .promo-header,
+html.fph-dark.fph-glass .content-promo,
+html.fph-dark.fph-glass .profile-body,
+html.fph-dark.fph-glass .profile-offers,
+html.fph-dark.fph-glass .profile-reviews,
+html.fph-dark.fph-glass .chat-full-container,
+html.fph-dark.fph-glass .content-chat,
+html.fph-dark.fph-glass .content-chat-index,
+html.fph-dark.fph-glass .cd-forward::before,
+html.fph-dark.fph-glass .cd-forward::after,
+html.fph-dark.fph-glass .promo-cd::before,
+html.fph-dark.fph-glass .promo-cd::after,
+html.fph-dark.fph-glass .promo-games::before,
+html.fph-dark.fph-glass .promo-games::after {
+  background-color: transparent !important;
+}
+
+/* Header & footer glass — tinted by active theme */
+html.fph-dark.fph-glass header,
+html.fph-dark.fph-glass #header,
+html.fph-dark.fph-glass .wrapper-footer {
+  background-color: var(--fph-glass-bg-strong) !important;
+  border-color: var(--fph-glass-border) !important;
+}
+
+html.fph-dark.fph-glass .navbar-default .navbar-nav > .active > a,
+html.fph-dark.fph-glass .navbar-default .navbar-nav > .active > a:hover {
+  background-color: transparent !important;
+  color: var(--fph-accent) !important;
+}
+
+/* Theme-tinted dropdown menus */
+html.fph-dark.fph-glass .dropdown-menu {
+  background-color: var(--fph-glass-bg-strong) !important;
+  border-color: var(--fph-glass-border) !important;
+}
+
+html.fph-dark.fph-glass .dropdown-menu > li > a:hover,
+html.fph-dark.fph-glass .dropdown-menu > li > a:focus {
+  background-color: var(--fph-accent-soft) !important;
+  color: #ffffff !important;
+}
+
+/* Theme-tinted FunPay primary buttons (Показать, Сохранить, Вывести деньги, etc.) */
+html.fph-dark.fph-glass .btn-primary,
+html.fph-dark.fph-glass .btn-info {
+  background-color: var(--fph-accent) !important;
+  border-color: var(--fph-accent) !important;
+  color: var(--fph-on-accent) !important;
+  font-weight: 600;
+}
+
+html.fph-dark.fph-glass .btn-primary:hover,
+html.fph-dark.fph-glass .btn-info:hover {
+  background-color: var(--fph-accent-hover) !important;
+  border-color: var(--fph-accent-hover) !important;
+}
+
+/* Theme-tinted inputs, search bars, selects, buttons, and balance badge */
+html.fph-dark.fph-glass .navbar-form.promo-games-filter,
+html.fph-dark.fph-glass .orders-filter .form-control,
+html.fph-dark.fph-glass .orders-filter .bootstrap-select > .dropdown-toggle,
+html.fph-dark.fph-glass .badge-balance,
+html.fph-dark.fph-glass .form-control:not(textarea),
+html.fph-dark.fph-glass input[type="text"],
+html.fph-dark.fph-glass input[type="search"],
+html.fph-dark.fph-glass input[type="number"],
+html.fph-dark.fph-glass input[type="url"],
+html.fph-dark.fph-glass textarea,
+html.fph-dark.fph-glass select,
+html.fph-dark.fph-glass .btn-default,
+html.fph-dark.fph-glass .btn-gray {
+  background-color: rgba(0, 0, 0, 0.28) !important;
+  border-color: var(--fph-glass-border) !important;
+  color: var(--fph-text) !important;
+}
+
+/* Keep inner navbar search input transparent inside its unified .promo-games-filter pill */
+html.fph-dark.fph-glass .navbar-form.promo-games-filter .form-control,
+html.fph-dark.fph-glass .navbar-form.promo-games-filter input[type="text"] {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html.fph-dark.fph-glass .btn-default:hover,
+html.fph-dark.fph-glass .btn-gray:hover {
+  background-color: var(--fph-accent-soft) !important;
+  border-color: var(--fph-accent) !important;
+}
+
+/* Ensure dropdown carets (e.g. "Все отзывы") remain clearly visible */
+html.fph-dark.fph-glass .caret {
+  color: var(--fph-text) !important;
+  border-top-color: currentColor !important;
+  opacity: 0.82;
+}
+
+/* Keep outer & header review wrappers transparent so review cards & rating block blend into theme */
+html.fph-dark.fph-glass .profile-reviews,
+html.fph-dark.fph-glass .review-list,
+html.fph-dark.fph-glass .dyn-table,
+html.fph-dark.fph-glass .review-item-row,
+html.fph-dark.fph-glass .review-compiled-review,
+html.fph-dark.fph-glass .review-container .param-item,
+html.fph-dark.fph-glass .review-container .rating-full,
+html.fph-dark.fph-glass .review-container .rating-full-container,
+html.fph-dark.fph-glass .review-container .reviews-header,
+html.fph-dark.fph-glass .profile-reviews .param-item,
+html.fph-dark.fph-glass .profile-reviews .rating-full,
+html.fph-dark.fph-glass .profile-reviews .rating-full-container,
+html.fph-dark.fph-glass .rating-full,
+html.fph-dark.fph-glass .rating-full-container,
+html.fph-dark.fph-glass .rating-value,
+html.fph-dark.fph-glass .rating-mini-count {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.fph-dark.fph-glass .review-item-answer,
+html.fph-dark.fph-glass .review-compiled-reply {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  border-left: 3px solid var(--fph-accent) !important;
+}
+
+html.fph-dark.fph-glass .form-control:focus,
+html.fph-dark.fph-glass input:focus,
+html.fph-dark.fph-glass select:focus {
+  border-color: var(--fph-accent) !important;
+  box-shadow: 0 0 0 2px var(--fph-accent-soft) !important;
+}
+
+/* Theme-tinted active & unread contacts in chat */
+html.fph-dark.fph-glass .contact-item.active,
+html.fph-dark.fph-glass .contact-item.unread {
+  background-color: var(--fph-accent-soft) !important;
+  border-left-color: var(--fph-accent) !important;
+}
+
+html.fph-dark.fph-glass .chat-form-btn .btn,
+html.fph-dark.fph-glass .chat-form-btn button,
+html.fph-dark.fph-glass .chat-form .btn-round {
+  background-color: var(--fph-accent) !important;
+  border-color: var(--fph-accent) !important;
+  color: var(--fph-on-accent) !important;
+  box-shadow: 0 2px 10px var(--fph-accent-soft) !important;
+  transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease !important;
+}
+
+html.fph-dark.fph-glass .chat-form-btn .btn:hover,
+html.fph-dark.fph-glass .chat-form-btn button:hover,
+html.fph-dark.fph-glass .chat-form .btn-round:hover {
+  background-color: var(--fph-accent-hover) !important;
+  border-color: var(--fph-accent-hover) !important;
+  color: var(--fph-on-accent) !important;
+  transform: scale(1.05);
+}
+
+html.fph-dark.fph-glass .chat-form-btn .btn i,
+html.fph-dark.fph-glass .chat-form-btn button i,
+html.fph-dark.fph-glass .chat-form-btn .btn svg,
+html.fph-dark.fph-glass .chat-form-btn button svg {
+  color: var(--fph-on-accent) !important;
+  fill: var(--fph-on-accent) !important;
+}
+
+html.fph-dark.fph-glass .chat-form-attach .btn,
+html.fph-dark.fph-glass .chat-btn-image {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  color: var(--fph-text-muted) !important;
+}
+
+html.fph-dark.fph-glass .chat-form-attach .btn:hover,
+html.fph-dark.fph-glass .chat-btn-image:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: transparent !important;
+  color: var(--fph-text) !important;
+}
+
+html.fph-dark.fph-glass::-webkit-scrollbar-thumb,
+html.fph-dark.fph-glass *::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--fph-accent, #5b8cff) 46%, rgba(255, 255, 255, 0.12)) !important;
+}
+
+html.fph-dark.fph-glass::-webkit-scrollbar-thumb:hover,
+html.fph-dark.fph-glass *::-webkit-scrollbar-thumb:hover {
+  background: var(--fph-accent, #5b8cff) !important;
+}
+
+html.fph-dark.fph-glass .navbar,
+html.fph-dark.fph-glass .navbar-default,
+html.fph-dark.fph-glass footer,
+html.fph-dark.fph-glass .footer {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+/* Frosted glass hero panels (light GPU blur only on top-level containers) */
+html.fph-dark.fph-glass .chat-full,
+html.fph-dark.fph-glass .chat:not(.chat-full .chat),
+html.fph-dark.fph-glass .modal-content,
+html.fph-dark.fph-glass .fph-profile-bar,
+html.fph-dark.fph-glass .profile-header .param-list,
+html.fph-dark.fph-glass .profile-header-cols {
+  background-color: var(--fph-glass-bg) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--fph-glass-border) !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+}
+
+/* Repeated cards & tall scrollable tables: crisp translucent glass WITHOUT per-row GPU blur lag */
+html.fph-dark.fph-glass .offer,
+html.fph-dark.fph-glass .promo-game-list,
+html.fph-dark.fph-glass .review-container,
+html.fph-dark.fph-glass .panel,
+html.fph-dark.fph-glass .well,
+html.fph-dark.fph-glass .fph-card,
+html.fph-dark.fph-glass .fph-analytics-wrap,
+html.fph-dark.fph-glass .tc {
+  background-color: var(--fph-glass-bg) !important;
+  border: 1px solid var(--fph-glass-border) !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+}
+
+html.fph-dark.fph-glass .offer .tc {
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+}
+
+/* Uniform translucent tone across all 3 columns of chat */
+html.fph-dark.fph-glass .chat-full {
+  overflow: hidden;
+}
+
+html.fph-dark.fph-glass .chat-full .chat,
+html.fph-dark.fph-glass .chat-full .chat-contacts,
+html.fph-dark.fph-glass .chat-full .chat-detail,
+html.fph-dark.fph-glass .chat-full .chat-detail-list,
+html.fph-dark.fph-glass .chat-full .param-item,
+html.fph-dark.fph-glass .chat-message-container,
+html.fph-dark.fph-glass .chat-message-list,
+html.fph-dark.fph-glass .contact-list {
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.fph-dark.fph-glass .chat .chat-header,
+html.fph-dark.fph-glass .chat .chat-form,
+html.fph-dark.fph-glass .chat-full .chat-header,
+html.fph-dark.fph-glass .chat-full .chat-form {
+  background-color: var(--fph-glass-bg-strong) !important;
+  border-color: var(--fph-glass-border) !important;
+}
+
+html.fph-dark.fph-glass .chat .chat-message-container,
+html.fph-dark.fph-glass .chat .chat-message-list {
+  background-color: transparent !important;
+}
+
+html.fph-dark.fph-glass .chat-message-list-date {
+  background-color: transparent !important;
+}
+
+html.fph-dark.fph-glass .chat-message-list-date::before,
+html.fph-dark.fph-glass .chat-message-list-date::after {
+  background: linear-gradient(to right, transparent, var(--fph-glass-border), transparent) !important;
+}
+
+html.fph-dark.fph-glass .chat-message-list-date .inside {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  border-color: var(--fph-glass-border) !important;
+}
+
+html.fph-dark.fph-glass .chat-form textarea.form-control,
+html.fph-dark.fph-glass .chat-form .form-control {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  border-radius: 10px !important;
+  padding: 8px 12px !important;
+  color: var(--fph-text) !important;
+}
+
+html.fph-dark.fph-glass .chat-form textarea.form-control:focus {
+  background-color: rgba(255, 255, 255, 0.09) !important;
+  border-color: var(--fph-accent) !important;
+  box-shadow: none !important;
+}
+
+/* Profile metadata & review rating header stay transparent inside unified glass cards */
+html.fph-dark.fph-glass .profile .param-item,
+html.fph-dark.fph-glass .profile-header .param-item,
+html.fph-dark.fph-glass .review-container .param-item,
+html.fph-dark.fph-glass .review-container .param-list,
+html.fph-dark.fph-glass .review-container .well,
+html.fph-dark.fph-glass .review-container .panel,
+html.fph-dark.fph-glass .profile-reviews .param-item,
+html.fph-dark.fph-glass .profile-reviews .param-list,
+html.fph-dark.fph-glass .rating-full,
+html.fph-dark.fph-glass .rating-full-container,
+html.fph-dark.fph-glass .rating-block,
+html.fph-dark.fph-glass .rating-header,
+html.fph-dark.fph-glass .reviews-header,
+html.fph-dark.fph-glass .reviews-rating,
+html.fph-dark.fph-glass .profile-rating,
+html.fph-dark.fph-glass .review-container table,
+html.fph-dark.fph-glass .review-container tr,
+html.fph-dark.fph-glass .review-container td,
+html.fph-dark.fph-glass .rating-full table,
+html.fph-dark.fph-glass .rating-full td,
+html.fph-dark.fph-glass .param-list .param-item {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.fph-dark.fph-glass .profile-header .param-list,
+html.fph-dark.fph-glass .profile-header-cols {
+  padding: 12px 16px;
+}
+
+/* Soft legibility shadow for headings sitting directly on wallpaper */
+html.fph-dark.fph-glass h1,
+html.fph-dark.fph-glass .page-header,
+html.fph-dark.fph-glass .profile-header .mr4 {
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+html.fph-dark.fph-glass h5,
+html.fph-dark.fph-glass .param-item h5,
+html.fph-dark.fph-glass .mb20 h5 {
+  color: #cbd5e1 !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+}
+
+
+/* =========================================================================
+   8. Game Category Pages (/lots/<id>/, /chips/<id>/) — Circles, Filters, Desc
+   ========================================================================= */
+
+/* Frosted glass category counter bubbles (Рубли / Аккаунты / Предметы / Услуги) */
+html.fph-dark .counter-item,
+html.fph-dark a.counter-item {
+  background-color: var(--fph-glass-bg-strong, var(--fph-surface)) !important;
+  border: 1px solid var(--fph-glass-border, var(--fph-border)) !important;
+  color: var(--fph-text) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease !important;
+}
+
+html.fph-dark .counter-item:hover,
+html.fph-dark a.counter-item:hover {
+  background-color: var(--fph-accent-soft, rgba(91, 140, 255, 0.22)) !important;
+  border-color: var(--fph-accent) !important;
+  color: #ffffff !important;
+  transform: translateY(-2px);
+}
+
+html.fph-dark .counter-item.active,
+html.fph-dark a.counter-item.active {
+  background-color: var(--fph-accent) !important;
+  border-color: var(--fph-accent) !important;
+  color: var(--fph-on-accent, #ffffff) !important;
+  box-shadow: 0 0 24px var(--fph-accent-soft, rgba(91, 140, 255, 0.45)) !important;
+}
+
+html.fph-dark .counter-item .counter-param {
+  color: inherit !important;
+  font-weight: 700 !important;
+}
+
+html.fph-dark .counter-item .counter-value {
+  color: var(--fph-text-muted) !important;
+}
+
+html.fph-dark .counter-item.active .counter-value,
+html.fph-dark .counter-item:hover .counter-value {
+  color: var(--fph-on-accent, #ffffff) !important;
+  opacity: 0.9;
+}
+
+/* Showcase filter bar & "Только продавцы онлайн" switch pill (eliminate white boxes) */
+html.fph-dark .showcase-filters,
+html.fph-dark .lot-filters {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html.fph-dark .form-control-box,
+html.fph-dark label.form-control-box,
+html.fph-dark .checkbox-box,
+html.fph-dark .showcase-filters .form-control-box,
+html.fph-dark .showcase-filters .form-control,
+html.fph-dark .showcase-filters .dropdown-toggle,
+html.fph-dark .showcase-filters .btn-default,
+html.fph-dark .showcase-filters .btn-white {
+  background-color: var(--fph-glass-bg-strong, var(--fph-surface-2)) !important;
+  border: 1px solid var(--fph-glass-border, var(--fph-border)) !important;
+  color: var(--fph-text) !important;
+  box-shadow: none !important;
+}
+
+html.fph-dark .form-control-box span,
+html.fph-dark label.form-control-box span {
+  color: var(--fph-text) !important;
+}
+
+html.fph-dark .form-control-box.switch i,
+html.fph-dark .switch i {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+html.fph-dark .form-control-box.switch input:checked + i,
+html.fph-dark .switch input:checked + i {
+  background-color: var(--fph-accent) !important;
+  border-color: var(--fph-accent) !important;
+}
+
+/* Readable frosted description card under game title over bright wallpapers */
+html.fph-dark.fph-glass .content-with-cd p,
+html.fph-dark.fph-glass .content-with-cd-wide p,
+html.fph-dark.fph-glass .promo-cd p {
+  color: #f1f5f9 !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+}
+
+html.fph-dark.fph-glass .content-with-cd > div > p,
+html.fph-dark.fph-glass .content-with-cd > p,
+html.fph-dark.fph-glass .content-with-cd-wide > div > p,
+html.fph-dark.fph-glass .content-with-cd-wide > p {
+  background-color: var(--fph-glass-bg) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 5px 14px !important;
+  margin: 0 !important;
+  max-width: 660px;
+  border-left: 1px solid var(--fph-glass-border);
+  border-right: 1px solid var(--fph-glass-border);
+  line-height: 1.5;
+}
+
+html.fph-dark.fph-glass .content-with-cd > div > p:first-of-type,
+html.fph-dark.fph-glass .content-with-cd > p:first-of-type,
+html.fph-dark.fph-glass .content-with-cd-wide > div > p:first-of-type,
+html.fph-dark.fph-glass .content-with-cd-wide > p:first-of-type {
+  padding-top: 11px !important;
+  border-top: 1px solid var(--fph-glass-border);
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+html.fph-dark.fph-glass .content-with-cd > div > p:last-of-type,
+html.fph-dark.fph-glass .content-with-cd > p:last-of-type,
+html.fph-dark.fph-glass .content-with-cd-wide > div > p:last-of-type,
+html.fph-dark.fph-glass .content-with-cd-wide > p:last-of-type {
+  padding-bottom: 11px !important;
+  margin-bottom: 16px !important;
+  border-bottom: 1px solid var(--fph-glass-border);
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+/* Inline collapsed game-chat preview bar on /lots/<id>/ (e.g. "Открыть чат") */
+html.fph-dark .fph-inline-game-chat,
+html.fph-dark .chat-panel,
+html.fph-dark .chat-bar,
+html.fph-dark .chat-short,
+html.fph-dark .chat-mini,
+html.fph-dark .chat-preview,
+html.fph-dark .chat-collapsed,
+html.fph-dark .chat-not-activated,
+html.fph-dark .chat-spoiler,
+html.fph-dark .showcase-chat,
+html.fph-dark .game-chat {
+  background-color: var(--fph-glass-bg, var(--fph-surface)) !important;
+  background-image: none !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--fph-glass-border, var(--fph-border)) !important;
+  border-radius: 12px !important;
+  color: var(--fph-text) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28) !important;
+}
+
+html.fph-dark .fph-inline-game-chat *,
+html.fph-dark .chat-panel *,
+html.fph-dark .chat-not-activated *,
+html.fph-dark .chat-short *,
+html.fph-dark .chat-mini * {
+  background-image: none !important;
+}
+
+html.fph-dark .fph-inline-game-chat :not(.btn):not(.btn-primary):not(.avatar-photo):not(img),
+html.fph-dark .chat-panel :not(.btn):not(.btn-primary):not(.avatar-photo):not(img),
+html.fph-dark .chat-not-activated :not(.btn):not(.btn-primary):not(.avatar-photo):not(img) {
+  background-color: transparent !important;
+}
+
+html.fph-dark .fph-inline-game-chat::before,
+html.fph-dark .fph-inline-game-chat::after,
+html.fph-dark .fph-inline-game-chat *::before,
+html.fph-dark .fph-inline-game-chat *::after,
+html.fph-dark .chat-panel::before,
+html.fph-dark .chat-panel::after,
+html.fph-dark .chat-not-activated::before,
+html.fph-dark .chat-not-activated::after {
+  background-image: none !important;
+  background-color: transparent !important;
+}
+
+html.fph-dark .fph-inline-game-chat,
+html.fph-dark .fph-inline-game-chat p,
+html.fph-dark .fph-inline-game-chat span,
+html.fph-dark .fph-inline-game-chat div {
+  color: var(--fph-text) !important;
+}
+
+html.fph-dark .fph-inline-game-chat a:not(.btn) {
+  color: var(--fph-accent) !important;
+}
+
+
+/* =========================================================================
+   9. Streamer / Privacy Mode (Alt+P) — Blur sensitive data, reveal on hover
+   ========================================================================= */
+
+html.fph-privacy .badge-balance,
+html.fph-privacy .balances-value,
+html.fph-privacy .balance-value,
+html.fph-privacy .user-link-name,
+html.fph-privacy .media-user-name,
+html.fph-privacy .chat-msg-author-link,
+html.fph-privacy .tc-order,
+html.fph-privacy .contact-item-message,
+html.fph-privacy .chat-msg-text,
+html.fph-privacy .fph-an-val,
+html.fph-privacy .fph-fin-ready-val,
+html.fph-privacy .fph-fin-calc-final b {
+  filter: blur(6px) !important;
+  transition: filter 0.16s ease !important;
+}
+
+html.fph-privacy .badge-balance:hover,
+html.fph-privacy .balances-value:hover,
+html.fph-privacy .balance-value:hover,
+html.fph-privacy .user-link-name:hover,
+html.fph-privacy .media-user-name:hover,
+html.fph-privacy .chat-msg-author-link:hover,
+html.fph-privacy .tc-order:hover,
+html.fph-privacy .contact-item:hover .contact-item-message,
+html.fph-privacy .chat-msg-item:hover .chat-msg-text,
+html.fph-privacy .fph-an-tile:hover .fph-an-val,
+html.fph-privacy .fph-fin-ready-val:hover,
+html.fph-privacy .fph-fin-calc-final:hover b {
+  filter: none !important;
+}
+
+
+/* Dedicated /helper Hub Page — suppress FunPay 404 promo block immediately */
+html.fph-hub-page #content > .promo-cd {
+  display: none !important;
+}
+
+
+/* =========================================================================
+   10. Offer Checkout & Order Detail Pages (/lots/offer?id=..., /orders/...)
+   ========================================================================= */
+
+html.fph-dark .product-page .param-list,
+html.fph-dark .content-lots-offer .param-list,
+html.fph-dark .content-orders-order .param-list {
+  background-color: var(--fph-glass-bg, var(--fph-surface)) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--fph-glass-border, var(--fph-border)) !important;
+  border-radius: 16px !important;
+  padding: 20px 22px !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36) !important;
+  overflow: visible !important;
+}
+
+html.fph-dark .product-page .param-list form.mb40,
+html.fph-dark .content-lots-offer .param-list form.mb40 {
+  margin-bottom: 0 !important;
+}
+
+html.fph-dark .product-page .param-list > form .form-group:last-child {
+  margin-bottom: 0 !important;
+}
+
+html.fph-dark .product-page .param-list .param-item,
+html.fph-dark .content-lots-offer .param-list .param-item,
+html.fph-dark .content-orders-order .param-list .param-item {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* Readable section headings & form labels inside Offer Checkout */
+html.fph-dark .product-page .control-label,
+html.fph-dark .product-page .control-label span,
+html.fph-dark .product-page .param-item h5,
+html.fph-dark .content-lots-offer .control-label,
+html.fph-dark .content-lots-offer .control-label span,
+html.fph-dark .content-lots-offer .param-item h5 {
+  color: #cbd5e1 !important;
+  text-shadow: none !important;
+  opacity: 0.92;
+}
+
+html.fph-dark .product-page .param-item h5.text-warning {
+  color: #fbbf24 !important;
+}
+
+html.fph-dark .product-page .help-block,
+html.fph-dark .content-lots-offer .help-block {
+  color: #cbd5e1 !important;
+  opacity: 0.82;
+  margin-top: 10px !important;
+  margin-bottom: 0 !important;
+  line-height: 1.45;
+}
+
+/* Payment selector, amount inputs & swap arrow */
+html.fph-dark .product-page .bootstrap-select > .dropdown-toggle,
+html.fph-dark .content-lots-offer .bootstrap-select > .dropdown-toggle {
+  background-color: rgba(0, 0, 0, 0.34) !important;
+  border: 1px solid var(--fph-glass-border, var(--fph-border)) !important;
+  border-radius: 10px !important;
+  color: #f8fafc !important;
+}
+
+html.fph-dark .product-page .bootstrap-select .payment-title,
+html.fph-dark .product-page .bootstrap-select .payment-value {
+  color: #f8fafc !important;
+}
+
+html.fph-dark .product-page .offer-calc-box .form-control,
+html.fph-dark .content-lots-offer .offer-calc-box .form-control {
+  background-color: rgba(0, 0, 0, 0.34) !important;
+  border-radius: 10px !important;
+}
+
+html.fph-dark .product-page .offer-calc-box .form-control-feedback,
+html.fph-dark .product-page .offer-calc-box .swap-btn,
+html.fph-dark .product-page .offer-calc-box .swap-btn i {
+  color: #cbd5e1 !important;
+}
+
+html.fph-dark .product-page .offer-calc-box {
+  margin-bottom: 14px !important;
+}
+
+html.fph-dark .product-page .offer-calc-box .form-group {
+  margin-bottom: 0 !important;
+}
+
+html.fph-dark .product-page .param-list form .form-group {
+  margin-bottom: 14px !important;
+}
+
+html.fph-dark .product-page .param-list form .form-group:last-child {
+  margin-bottom: 0 !important;
+}
+
+html.fph-dark .product-page .btn-block {
+  border-radius: 10px !important;
+}
+
+html.fph-dark .product-page .param-list .btn-block + .btn-block,
+html.fph-dark .product-page .param-list a.btn-block + button.btn-block {
+  margin-top: 10px !important;
+}
+
+html.fph-dark .product-page .page-content > hr,
+html.fph-dark .product-page hr.hidden-xs {
+  display: none !important;
+}
+
+html.fph-dark .product-page .param-list hr {
+  border-color: var(--fph-glass-border, rgba(255, 255, 255, 0.1)) !important;
+  opacity: 0.5;
+}
+
+/* Seller rating & reviews cards on /lots/offer?id=... */
+html.fph-dark .product-page .review-list > .param-item,
+html.fph-dark #reviews > .param-item {
+  background-color: var(--fph-glass-bg, var(--fph-surface)) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--fph-glass-border, var(--fph-border)) !important;
+  border-radius: 16px !important;
+  padding: 16px 20px 10px !important;
+  margin-top: 18px !important;
+  margin-bottom: 12px !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32) !important;
+  overflow: visible !important;
+}
+
+html.fph-dark .product-page .review-list > .param-item h5,
+html.fph-dark #reviews > .param-item h5 {
+  color: #cbd5e1 !important;
+  text-shadow: none !important;
+  margin-top: 0 !important;
+}
+
+html.fph-dark .product-page .review-list .review-container {
+  padding: 14px 18px !important;
+  margin-bottom: 10px !important;
+  border-radius: 14px !important;
+}
+
+/* Back-link glass pill ("< Услуги ...") */
+html.fph-dark.fph-glass .product-page .back-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background-color: var(--fph-glass-bg) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--fph-glass-border) !important;
+  color: #f1f5f9 !important;
+  text-decoration: none !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+html.fph-dark.fph-glass .product-page .back-link a:hover {
+  border-color: var(--fph-accent) !important;
+  background-color: var(--fph-accent-soft) !important;
+  color: #ffffff !important;
+}
+
+
+/* =========================================================================
+   11. Single-Row Navbar Lock & Spacious Chat Right Sidebar (No Overlap)
+   ========================================================================= */
+
+@media (min-width: 992px) {
+  #header > .container {
+    width: 96% !important;
+    max-width: 1340px !important;
+  }
+
+  #header .navbar .container-fluid {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  #header .navbar .container-fluid::before,
+  #header .navbar .container-fluid::after,
+  #header #navbar.navbar-collapse::before,
+  #header #navbar.navbar-collapse::after,
+  #header .navbar-header::before,
+  #header .navbar-header::after {
+    display: none !important;
+    content: none !important;
+  }
+
+  #header .navbar-header {
+    display: flex !important;
+    align-items: center !important;
+    flex: 0 0 auto !important;
+    float: none !important;
+    margin: 0 !important;
+  }
+
+  #header .navbar-form.promo-games-filter {
+    float: none !important;
+    margin: 0 8px 0 6px !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  #header .navbar-form.promo-games-filter .form-control {
+    width: 150px !important;
+  }
+
+  #header .nav-container {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  #header #navbar.navbar-collapse {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  #header .navbar-nav {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    float: none !important;
+    margin: 0 !important;
+  }
+
+  #header .navbar-nav > li {
+    float: none !important;
+    flex-shrink: 0 !important;
+  }
+
+  #header .navbar-nav > li > a {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    white-space: nowrap !important;
+    font-size: 13px !important;
+  }
+
+  #header .fph-nav-tool-item {
+    height: auto !important;
+    padding: 0 4px !important;
+  }
+}
+
+@media (min-width: 1280px) {
+  #header .navbar-form.promo-games-filter .form-control {
+    width: 185px !important;
+  }
+
+  #header .navbar-nav > li > a {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+}
+
+/* Spacious Right Chat Detail & CRM Column (prevents overlap between "Покупатель смотрит" & CRM) */
+@media (min-width: 1180px) {
+  .content-chat .container {
+    width: 96% !important;
+    max-width: 1340px !important;
+  }
+
+  .chat-full .chat-detail {
+    width: 300px !important;
+    min-width: 285px !important;
+  }
+}
+
+.chat-full .chat-detail {
+  overflow-y: auto !important;
+  padding: 14px 14px !important;
+}
+
+.chat-full .chat-detail-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  height: auto !important;
+  overflow: visible !important;
+  padding: 0 !important;
+}
+
+.chat-full .chat-detail-list > .param-item {
+  height: auto !important;
+  margin: 0 !important;
+  padding: 10px 12px !important;
+  border-radius: 10px !important;
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid var(--fph-glass-border, rgba(255, 255, 255, 0.09)) !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
+}
+
+.chat-full .chat-detail-list > .param-item h5 {
+  margin-top: 0 !important;
+  margin-bottom: 5px !important;
+}
+
+.chat-full .chat-detail .fph-crm-card {
+  margin-top: 0 !important;
+}

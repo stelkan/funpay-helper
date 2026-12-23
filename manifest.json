@@ -1,0 +1,75 @@
+{
+  "manifest_version": 3,
+  "name": "FunPay Helper",
+  "version": "3.2.3",
+  "description": "Тёмные Glassmorphism-темы, CRM, аналитика продаж и финансов, шаблоны чата, переводчик, автоподнятие и Клуб для FunPay.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "FunPay Helper",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://funpay.com/*",
+    "https://translate.googleapis.com/*",
+    "https://cyentvsuzeefuuuzxcel.supabase.co/*"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://funpay.com/*"
+      ],
+      "css": [
+        "content/theme.css",
+        "content/ui.css"
+      ],
+      "js": [
+        "content/early-boot.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://funpay.com/*"
+      ],
+      "js": [
+        "content/analytics.js",
+        "content/themes-and-banners.js",
+        "content/crm-and-chat.js",
+        "content/chat-pro.js",
+        "content/market-tools.js",
+        "content/finance-tools.js",
+        "content/power-tools.js",
+        "content/club.js",
+        "content/helper-page.js",
+        "content/content.js"
+      ],
+      "run_at": "document_end"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/themes/*"
+      ],
+      "matches": [
+        "https://funpay.com/*"
+      ]
+    }
+  ]
+}

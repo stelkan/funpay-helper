@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — FunPay Helper</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c0d14;
+      --card: #141622;
+      --border: rgba(244, 63, 94, 0.24);
+      --text: #e6eaf2;
+      --muted: #94a3b8;
+      --accent: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 40px 18px;
+      background: radial-gradient(circle at top right, rgba(244, 63, 94, 0.14), transparent 45%), var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 30px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+    h2 { margin: 26px 0 10px; font-size: 18px; color: #fda4af; }
+    p, li { color: #d6dce8; font-size: 15px; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 13.5px;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .lang-sep {
+      margin: 34px 0 22px;
+      border: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>⚡ FunPay Helper — Политика конфиденциальности</h1>
+    <div class="sub">Последнее обновление: 23 декабря 2026 · Privacy Policy (RU / EN)</div>
+
+    <p><strong>FunPay Helper</strong> — браузерное расширение для удобства работы на сайте <code>funpay.com</code>. Расширение запрашивает только минимальный набор данных, необходимый для работы включённых вами функций.</p>
+
+    <h2>1. Данные, хранящиеся локально</h2>
+    <p>Настройки тем и палитры, шаблоны быстрых ответов, правила автоответчика, черновики, закреплённые чаты, заметки CRM, статистика продаж и загруженные звуки хранятся <strong>исключительно локально</strong> в вашем браузере (<code>chrome.storage.local</code>) и не отправляются на сторонние серверы.</p>
+
+    <h2>2. Внешние сетевые запросы</h2>
+    <ul>
+      <li><code>funpay.com</code> — работа интерфейса и фоновое автоподнятие выбранных вами разделов в рамках вашей текущей сессии браузера. Пароли и cookies не собираются и не передаются.</li>
+      <li><code>translate.googleapis.com</code> — используется только при явном нажатии кнопки перевода сообщения или лота.</li>
+      <li><code>cyentvsuzeefuuuzxcel.supabase.co</code> (Клуб FunPay Helper) — используется только при включённой функции Клуба (отключается в <code>/helper#club</code>). Передаются публичный FunPay ID, ник, ссылка на аватар, статус, стиль ника, публичный URL баннера, сообщения чата Клуба и случайный технический токен сессии для защиты от подмены профиля.</li>
+    </ul>
+
+    <h2>3. Гарантии приватности</h2>
+    <ul>
+      <li>Данные пользователей никогда не продаются и не передаются рекламным или аналитическим сервисам.</li>
+      <li>Личные переписки FunPay, пароли и финансовые данные не отправляются на внешние серверы.</li>
+    </ul>
+
+    <hr class="lang-sep">
+
+    <h1>⚡ FunPay Helper — Privacy Policy (EN)</h1>
+    <p><strong>FunPay Helper</strong> is a browser extension designed to enhance seller and buyer productivity on <code>funpay.com</code>.</p>
+
+    <h2>1. Local Storage Only</h2>
+    <p>Themes, custom palettes, chat templates, drafts, pinned conversations, local CRM notes, sales analytics caches, and custom notification audio files are stored <strong>exclusively locally</strong> in your browser via <code>chrome.storage.local</code> and are never uploaded to third-party servers.</p>
+
+    <h2>2. Network Requests</h2>
+    <ul>
+      <li><code>funpay.com</code> — enhances UI and performs background offer bumping for sections explicitly selected by the user. Credentials and authentication cookies are never collected or transmitted.</li>
+      <li><code>translate.googleapis.com</code> — invoked strictly on user action when clicking a message or listing translate button.</li>
+      <li><code>cyentvsuzeefuuuzxcel.supabase.co</code> (optional Club Chat &amp; Presence) — active only when enabled in <code>/helper#club</code>. Sends public FunPay profile metadata (public ID, nickname, avatar URL, chosen status, nickname style, optional public banner URL), Club chat messages authored by the user, and a random client-generated session token used solely to prevent profile impersonation.</li>
+    </ul>
+
+    <h2>3. Data Usage &amp; Contact</h2>
+    <p>We do not sell, rent, or transfer user data to third parties or advertisers. You may disable the optional Club feature at any time in <code>/helper#club</code> or uninstall the extension to erase all local data. Support &amp; deletion requests: <a href="https://github.com/stelkan/funpay-helper/issues" target="_blank" rel="noopener">github.com/stelkan/funpay-helper</a>.</p>
+  </main>
+</body>
+</html>
