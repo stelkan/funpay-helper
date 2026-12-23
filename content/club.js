@@ -517,6 +517,22 @@
     return { ok: false };
   }
 
+  async function verifyAdminSecret(secret) {
+    const me = getCurrentFunPayUser();
+    const clean = String(secret || '').trim();
+    if (!me.userId) return { ok: false, error: 'not_logged_in' };
+    if (!clean) return { ok: false, error: 'empty' };
+    const res = await clubApi('rpc/club_moderate', 'POST', {
+      p_admin_id: me.userId,
+      p_admin_secret: clean,
+      p_action: 'verify'
+    });
+    if (res.ok && (res.data?.ok === true || res.data?.error === 'unknown_action')) {
+      return { ok: true };
+    }
+    return { ok: false, error: res.data?.error || res.error || 'forbidden' };
+  }
+
   async function testConnection(url, key) {
     const cleanUrl = String(url || '').trim().replace(/\/+$/, '');
     const cleanKey = String(key || '').trim();
@@ -1095,6 +1111,7 @@
     fetchMessages,
     sendMessage,
     moderate,
+    verifyAdminSecret,
     testConnection,
     decorateFunPayWithClub,
     renderClubChatInto,

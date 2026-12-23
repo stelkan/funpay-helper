@@ -1408,21 +1408,52 @@
       renderHelperPage();
     });
 
-    root.querySelector('[data-act="save-admin-secret"]')?.addEventListener('click', async () => {
+    root.querySelector('[data-act="save-admin-secret"]')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
       const secret = root.querySelector('[data-role="sbAdminSecret"]')?.value?.trim() || '';
+      if (!secret) {
+        await patchSettings(
+          (st) => {
+            if (!st.club) st.club = {};
+            st.club.adminSecret = '';
+          },
+          'Ключ администратора очищен'
+        );
+        renderHelperPage();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Проверяю ключ...';
+      const check = await window.FPHClub?.verifyAdminSecret?.(secret);
+      btn.disabled = false;
+      btn.textContent = '🛡 Сохранить и активировать';
+
+      if (!check?.ok) {
+        await patchSettings((st) => {
+          if (!st.club) st.club = {};
+          st.club.adminSecret = '';
+        }, '', false);
+        latestApi.showToast?.(
+          check?.error === 'not_logged_in'
+            ? 'Сначала войдите в аккаунт FunPay.'
+            : 'Неверный ключ администратора — права не активированы.',
+          'warn'
+        );
+        renderHelperPage();
+        return;
+      }
+
       await patchSettings(
         (st) => {
           if (!st.club) st.club = {};
           st.club.adminSecret = secret;
         },
-        secret ? 'Ключ сохранён, проверяем права...' : 'Ключ администратора очищен'
+        '',
+        false
       );
-      const res = await window.FPHClub?.syncMyProfile?.(latestSettings, true);
-      if (secret && res?.ok && res.role === 'admin') {
-        latestApi.showToast?.('Права администратора Клуба активированы 👑', 'success');
-      } else if (secret && !res?.ok) {
-        latestApi.showToast?.('Ключ не подошёл — проверьте значение в Supabase.', 'warn');
-      }
+      await window.FPHClub?.syncMyProfile?.(latestSettings, true);
+      latestApi.showToast?.('Права администратора Клуба подтверждены 👑', 'success');
       renderHelperPage();
     });
 
