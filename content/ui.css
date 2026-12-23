@@ -180,6 +180,24 @@ html:not(.fph-dark) .fph-raise-toggle.is-saved {
   box-shadow: 0 2px 12px rgba(52, 211, 153, 0.28);
 }
 
+.fph-raise-toggle.is-paused {
+  border-color: rgba(251, 191, 36, 0.65);
+  background: rgba(48, 32, 8, 0.90);
+  color: #fde68a;
+  box-shadow: 0 2px 10px rgba(251, 191, 36, 0.18);
+}
+
+.fph-raise-toggle.is-paused:hover {
+  border-color: #fbbf24;
+  background: rgba(245, 158, 11, 0.32);
+  color: #ffffff;
+}
+
+.fph-raise-toggle.is-busy {
+  opacity: 0.85;
+  cursor: wait;
+}
+
 /* Toast notification */
 .fph-toast-container {
   position: fixed;

@@ -339,6 +339,8 @@
       s.notifications?.messageSound,
       s.notifications?.orderSound,
       s.autoRaise?.enabled,
+      s.autoRaise?.nextRaiseAt,
+      s.autoRaise?.lastResult,
       (s.autoRaise?.nodes || []).map((n) => n.nodeId)
     ]);
   }
@@ -375,12 +377,62 @@
     const titleEl = document.querySelector('h1, .inside h1, .content-with-cd-wide h1');
     const cleanTitle = titleEl
       ? titleEl.textContent
-          .replace(/☆\s*В избранное|★\s*В избранном|✓\s*В автоподнятии|\+\s*В автоподнятие/gi, '')
+          .replace(/☆\s*В избранное|★\s*В избранном|✓\s*В автоподнятии|\+\s*В автоподнятие|⏸\s*Автоподнятие выкл|⏳\s*Поднимаем\.{0,3}/gi, '')
           .replace(/\s+/g, ' ')
           .trim()
       : '';
     const title = cleanTitle || `Раздел #${nodeId}`;
     return { gameId, nodeId, title, url: location.href };
+  }
+
+  function formatDurationShort(ms) {
+    const totalMin = Math.max(1, Math.ceil(ms / 60000));
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    if (h > 0 && m > 0) return `${h} ч ${m} мин`;
+    if (h > 0) return `${h} ч`;
+    return `${m} мин`;
+  }
+
+  function buildRaisePillTooltip(saved, enabled) {
+    if (!saved) {
+      return 'Добавить этот раздел в автоподнятие, включить его и сразу поднять предложения';
+    }
+    if (!enabled) {
+      return 'Раздел сохранён, но автоподнятие выключено. Клик — включить автоподнятие и сразу проверить.';
+    }
+    const parts = ['Автоподнятие активно'];
+    const nextAt = Number(currentSettings?.autoRaise?.nextRaiseAt) || 0;
+    if (nextAt > Date.now() + 15000) {
+      const timeStr = new Date(nextAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      parts.push(`Следующая попытка: ~${timeStr} (через ${formatDurationShort(nextAt - Date.now())})`);
+    }
+    if (currentSettings?.autoRaise?.lastResult) {
+      parts.push(`Последний статус: ${currentSettings.autoRaise.lastResult}`);
+    }
+    parts.push('Клик — убрать из автоподнятия · Shift+клик — поднять сейчас');
+    return parts.join('\n');
+  }
+
+  function syncRaiseButtonVisual(btn, node) {
+    if (!btn || !node) return;
+    if (btn.dataset.fphBusy === '1') return;
+    const nodes = currentSettings?.autoRaise?.nodes || [];
+    const saved = nodes.some((n) => String(n.nodeId) === String(node.nodeId));
+    const enabled = Boolean(currentSettings?.autoRaise?.enabled);
+
+    btn.classList.toggle('is-saved', saved && enabled);
+    btn.classList.toggle('is-paused', saved && !enabled);
+    btn.classList.remove('is-busy');
+
+    if (saved && enabled) {
+      btn.textContent = '✓ В автоподнятии';
+    } else if (saved && !enabled) {
+      btn.textContent = '⏸ Автоподнятие выкл';
+    } else {
+      btn.textContent = '+ В автоподнятие';
+    }
+    btn.title = buildRaisePillTooltip(saved, enabled);
   }
 
   function injectTradeNodeRegisterButton() {
@@ -389,18 +441,9 @@
     const node = detectCurrentTradeNode();
     if (!node) return;
 
-    const isSaved = () =>
-      (currentSettings?.autoRaise?.nodes || []).some((n) => String(n.nodeId) === String(node.nodeId));
-
     const existing = document.querySelector('.fph-raise-toggle');
     if (existing) {
-      if (isSaved()) {
-        existing.classList.add('is-saved');
-        existing.textContent = '✓ В автоподнятии';
-      } else {
-        existing.classList.remove('is-saved');
-        existing.textContent = '+ В автоподнятие';
-      }
+      syncRaiseButtonVisual(existing, node);
       const h1 = document.querySelector('h1.page-header, .content-with-cd h1, .content-with-cd-wide h1, h1');
       const favBtn = h1?.querySelector('.fph-fav-btn');
       if (favBtn && favBtn.nextElementSibling !== existing) {
@@ -412,35 +455,113 @@
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'fph-raise-toggle';
+    syncRaiseButtonVisual(btn, node);
 
-    const updateLabel = () => {
-      if (isSaved()) {
-        btn.classList.add('is-saved');
-        btn.textContent = '✓ В автоподнятии';
-      } else {
-        btn.classList.remove('is-saved');
-        btn.textContent = '+ В автоподнятие';
+    const runImmediateRaiseForNode = async (targetNode, prefixLabel) => {
+      btn.dataset.fphBusy = '1';
+      btn.classList.add('is-busy');
+      btn.textContent = '⏳ Поднимаем...';
+      try {
+        const res = await raiseSingleNode(targetNode);
+        const nextRaiseAt = res.cooldownMs ? Date.now() + res.cooldownMs : null;
+        const summary = res.raised
+          ? `${targetNode.title}: предложения подняты!`
+          : `${targetNode.title}: ${res.msg}`;
+
+        if (currentSettings?.autoRaise) {
+          currentSettings.autoRaise.lastRunAt = Date.now();
+          currentSettings.autoRaise.lastResult = summary;
+          if (nextRaiseAt) {
+            const cur = Number(currentSettings.autoRaise.nextRaiseAt) || 0;
+            if (!cur || cur <= Date.now() || nextRaiseAt < cur) {
+              currentSettings.autoRaise.nextRaiseAt = nextRaiseAt;
+            }
+          }
+        }
+
+        safeSend({
+          type: 'FPH_SET_NEXT_RAISE',
+          nextRaiseAt,
+          summary,
+          nodeId: targetNode.nodeId,
+          gameId: res.gameId || targetNode.gameId,
+          log: true,
+          logLevel: res.raised ? 'success' : 'info'
+        });
+
+        if (res.raised) {
+          showToast(`✓ Предложения подняты! Автоподнятие активно (след. через ~4 ч).`, 'success');
+        } else if (res.cooldownMs) {
+          showToast(
+            `${prefixLabel} ${res.msg} — поднимем автоматически через ${formatDurationShort(res.cooldownMs)}.`,
+            'info'
+          );
+        } else {
+          showToast(`${prefixLabel} ${res.msg}`, 'warn');
+        }
+      } catch (_) {
+        showToast(`${prefixLabel} Автоподнятие включено в фоне.`, 'info');
+      } finally {
+        btn.dataset.fphBusy = '0';
+        syncRaiseButtonVisual(btn, targetNode);
       }
     };
 
-    updateLabel();
-    btn.addEventListener('click', async () => {
+    btn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (btn.dataset.fphBusy === '1') return;
+
       if (!currentSettings) await loadSettings();
-      const nodes = [...(currentSettings.autoRaise.nodes || [])];
-      const idx = nodes.findIndex((n) => String(n.nodeId) === String(node.nodeId));
-      if (idx >= 0) {
-        nodes.splice(idx, 1);
-        currentSettings.autoRaise.nodes = nodes;
-        await chrome.storage.local.set({ fphSettings: currentSettings });
-        showToast(`Раздел «${node.title}» убран из автоподнятия.`, 'warn');
-      } else {
-        safeSend({ type: 'FPH_REGISTER_NODE', node }, () => {
-          currentSettings.autoRaise.nodes.push(node);
-          updateLabel();
-          showToast(`Раздел «${node.title}» добавлен в автоподнятие!`, 'success');
-        });
+      if (!currentSettings) return;
+      if (!currentSettings.autoRaise) {
+        currentSettings.autoRaise = { enabled: true, intervalMinutes: 15, smartCooldown: true, nodes: [] };
       }
-      updateLabel();
+
+      const freshNode = detectCurrentTradeNode() || node;
+      const nodes = Array.isArray(currentSettings.autoRaise.nodes) ? currentSettings.autoRaise.nodes : [];
+      const saved = nodes.some((n) => String(n.nodeId) === String(freshNode.nodeId));
+      const enabled = Boolean(currentSettings.autoRaise.enabled);
+
+      // Shift+Click while active -> immediate manual raise check
+      if (e.shiftKey && saved && enabled) {
+        await runImmediateRaiseForNode(freshNode, 'Проверка:');
+        return;
+      }
+
+      // Already saved & enabled -> remove cleanly (strip ALL duplicates if any)
+      if (saved && enabled) {
+        currentSettings.autoRaise.nodes = nodes.filter((n) => String(n.nodeId) !== String(freshNode.nodeId));
+        await chrome.storage.local.set({ fphSettings: currentSettings });
+        syncRaiseButtonVisual(btn, freshNode);
+        showToast(`Раздел «${freshNode.title}» убран из автоподнятия.`, 'warn');
+        return;
+      }
+
+      // Not saved OR saved while globally disabled -> register + enable + immediately raise/sync cooldown
+      const deduped = nodes.filter((n) => String(n.nodeId) !== String(freshNode.nodeId));
+      deduped.push(freshNode);
+      currentSettings.autoRaise.nodes = deduped;
+      currentSettings.autoRaise.enabled = true;
+
+      await new Promise((resolve) => {
+        safeSend({ type: 'FPH_REGISTER_NODE', node: freshNode }, async (res) => {
+          if (res?.ok && res?.nodes) {
+            currentSettings.autoRaise.nodes = res.nodes;
+          } else {
+            try {
+              await chrome.storage.local.set({ fphSettings: currentSettings });
+            } catch (_) {}
+          }
+          currentSettings.autoRaise.enabled = true;
+          resolve();
+        });
+      });
+
+      await runImmediateRaiseForNode(
+        freshNode,
+        saved ? 'Автоподнятие включено!' : 'Добавлено в автоподнятие!'
+      );
     });
 
     // Place neatly inline next to "Ваши предложения" & "★ В избранное"
@@ -480,13 +601,17 @@
       matched = true;
     }
 
-    // Handle "через час" / "через минуту" without explicit digit
-    if (!hMatch && /(?:через|подождите)\s+час(?![а-я])/i.test(raw)) {
+    // Handle "через час" / "подождите еще час" / "через минуту" without explicit digit
+    if (!hMatch && /(?:через|подождите|ещ[её]|wait)\s+(?:an?\s+)?(?:час|hour)(?![а-яa-z])/i.test(raw)) {
       hours = 1;
       matched = true;
     }
-    if (!mMatch && /(?:через|подождите)\s+минут[уы](?![а-я])/i.test(raw)) {
+    if (!mMatch && /(?:через|подождите|ещ[её]|wait)\s+(?:a\s+)?(?:минут[уы]|minute)(?![а-яa-z])/i.test(raw)) {
       mins = 1;
+      matched = true;
+    }
+    if (!matched && /(?:меньше\s+минут|несколько\s+секунд|less\s+than\s+a\s+minute|few\s+seconds)/i.test(raw)) {
+      secs = 55;
       matched = true;
     }
 
@@ -495,16 +620,62 @@
     return totalMs > 0 ? totalMs : null;
   }
 
-  function extractModalNodeIds(modalHtml) {
-    if (!modalHtml || typeof modalHtml !== 'string') return [];
-    const ids = [];
-    const re = /name=["']node_ids\[\]["'][^>]*value=["'](\d+)["']|value=["'](\d+)["'][^>]*name=["']node_ids\[\]["']/gi;
-    let m;
-    while ((m = re.exec(modalHtml)) !== null) {
-      const id = m[1] || m[2];
-      if (id && !ids.includes(id)) ids.push(id);
+  function extractModalRaiseData(modalHtml) {
+    if (!modalHtml || typeof modalHtml !== 'string') {
+      return { nodeIds: [], gameId: '', nodeId: '' };
     }
-    return ids;
+    try {
+      const doc = new DOMParser().parseFromString(modalHtml, 'text/html');
+      const box = doc.querySelector('.raise-box');
+      const gameId = box?.getAttribute('data-game') || '';
+      const nodeId = box?.getAttribute('data-node') || '';
+      const boxes = Array.from(doc.querySelectorAll('input[type="checkbox"]'));
+      const checked = boxes.filter((el) => el.checked || el.hasAttribute('checked')).map((el) => el.value).filter(Boolean);
+      const all = boxes.map((el) => el.value).filter(Boolean);
+      const unique = Array.from(new Set(checked.length ? checked : all));
+      if (unique.length) return { nodeIds: unique, gameId, nodeId };
+    } catch (_) {}
+
+    // Regex fallback matching any checkbox input with numeric value
+    const allIds = [];
+    const checkedIds = [];
+    const inputRe = /<input\b[^>]*>/gi;
+    let m;
+    while ((m = inputRe.exec(modalHtml)) !== null) {
+      const tag = m[0];
+      if (!/type\s*=\s*["']?checkbox["']?/i.test(tag)) continue;
+      const vm = tag.match(/value\s*=\s*["']?(\d+)["']?/i);
+      if (!vm) continue;
+      if (!allIds.includes(vm[1])) allIds.push(vm[1]);
+      if (/\bchecked\b/i.test(tag) && !checkedIds.includes(vm[1])) checkedIds.push(vm[1]);
+    }
+    const gm = modalHtml.match(/data-game\s*=\s*["'](\d+)["']/i);
+    const nm = modalHtml.match(/data-node\s*=\s*["'](\d+)["']/i);
+    return {
+      nodeIds: checkedIds.length ? checkedIds : allIds,
+      gameId: gm ? gm[1] : '',
+      nodeId: nm ? nm[1] : ''
+    };
+  }
+
+  async function resolveNodeGameId(node) {
+    if (node.gameId) return String(node.gameId);
+    const cur = detectCurrentTradeNode();
+    if (cur && String(cur.nodeId) === String(node.nodeId) && cur.gameId) {
+      return String(cur.gameId);
+    }
+    try {
+      const url = node.url || `https://funpay.com/lots/${node.nodeId}/trade`;
+      const res = await fetch(url, { credentials: 'include' });
+      if (!res.ok) return '';
+      const html = await res.text();
+      const gm =
+        html.match(/js-lot-raise[^>]*data-game\s*=\s*["'](\d+)["']|data-game\s*=\s*["'](\d+)["'][^>]*js-lot-raise/i) ||
+        html.match(/data-game\s*=\s*["'](\d+)["']/i);
+      return gm ? (gm[1] || gm[2] || '') : '';
+    } catch (_) {
+      return '';
+    }
   }
 
   async function postRaisePayload(params) {
@@ -513,7 +684,8 @@
       credentials: 'include',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-        'X-Requested-With': 'XMLHttpRequest'
+        'X-Requested-With': 'XMLHttpRequest',
+        Accept: 'application/json, text/javascript, */*; q=0.01'
       },
       body: params.toString()
     });
@@ -522,42 +694,49 @@
     try {
       json = JSON.parse(text);
     } catch (_) {}
-    return { status: res.status, json };
+    return { ok: res.ok, status: res.status, json, text };
   }
 
   async function raiseSingleNode(node) {
+    const gameId = await resolveNodeGameId(node);
     const body = new URLSearchParams();
-    if (node.gameId) body.set('game_id', String(node.gameId));
+    if (gameId) body.set('game_id', String(gameId));
     body.set('node_id', String(node.nodeId));
 
-    let { status, json } = await postRaisePayload(body);
+    let resp = await postRaisePayload(body);
+    let json = resp.json;
 
-    // Handle FunPay multi-category modal (node_ids[] checkboxes)
+    // Handle FunPay multi-category modal (matches FunPay lots.min.js: input[type="checkbox"])
     if (json && json.modal) {
-      const modalNodeIds = extractModalNodeIds(json.modal);
-      if (modalNodeIds.length) {
-        const body2 = new URLSearchParams();
-        if (node.gameId) body2.set('game_id', String(node.gameId));
-        body2.set('node_id', String(node.nodeId));
-        for (const nid of modalNodeIds) body2.append('node_ids[]', nid);
-        const second = await postRaisePayload(body2);
-        status = second.status;
-        json = second.json;
-      }
+      const modalData = extractModalRaiseData(json.modal);
+      const modalNodeIds = modalData.nodeIds.length ? modalData.nodeIds : [String(node.nodeId)];
+      const body2 = new URLSearchParams();
+      const effGame = modalData.gameId || gameId;
+      const effNode = modalData.nodeId || String(node.nodeId);
+      if (effGame) body2.set('game_id', String(effGame));
+      body2.set('node_id', String(effNode));
+      for (const nid of modalNodeIds) body2.append('node_ids[]', String(nid));
+      resp = await postRaisePayload(body2);
+      json = resp.json;
     }
 
-    if (json && json.error === 0) {
+    // FunPay's lots.min.js treats `!json.error && !json.modal` as success (error may be 0, false, or omitted)
+    if (resp.ok && json && !json.modal && !json.error) {
       return {
         raised: true,
+        gameId,
         msg: json.msg || 'Лоты подняты',
-        cooldownMs: 4 * 3600 * 1000 + 60 * 1000
+        cooldownMs: 4 * 3600 * 1000 + 45 * 1000
       };
     }
 
-    const msg = json?.msg || `Ответ сервера (${status})`;
+    const msg =
+      json?.msg ||
+      (resp.status === 401 || resp.status === 403 ? 'Требуется вход на FunPay' : `Ответ сервера (${resp.status})`);
     const parsedCd = parseRaiseCooldownMs(msg);
     return {
       raised: false,
+      gameId,
       msg,
       cooldownMs: parsedCd ? parsedCd + 15000 : null
     };
@@ -581,10 +760,12 @@
     let raisedCount = 0;
     const details = [];
     let minCooldownMs = null;
+    const resolvedGames = {};
 
     for (const node of targets) {
       try {
         const result = await raiseSingleNode(node);
+        if (result.gameId) resolvedGames[String(node.nodeId)] = result.gameId;
         if (result.raised) {
           raisedCount++;
           details.push(`${node.title}: поднято`);
@@ -606,7 +787,7 @@
       : `Поднятие не выполнено (${details[0] || 'таймаут еще не прошёл'}).`;
 
     showToast(summary, raisedCount > 0 ? 'success' : 'warn');
-    return { ok: raisedCount > 0, raisedCount, message: summary, nextRaiseAt };
+    return { ok: raisedCount > 0, raisedCount, message: summary, nextRaiseAt, resolvedGames };
   }
 
   function renderNavbarRaiseTimer() {
@@ -1117,6 +1298,9 @@
     renderNavbarRaiseTimer();
     window.FPHPowerTools?.initPowerTools(currentSettings, getPowerToolsCallbacks());
     injectTradeNodeRegisterButton();
+    if (currentSettings?.autoRaise?.enabled && currentSettings?.autoRaise?.nodes?.length) {
+      safeSend({ type: 'FPH_ENSURE_RAISE_ALARM' });
+    }
     window.FPHClub?.initClub(currentSettings, showToast);
     if (window.FPHHelperPage?.isHelperPage?.()) {
       await window.FPHHelperPage.mountHelperPage(currentSettings, getHelperPageApi());

@@ -375,7 +375,7 @@
     const cleanUrl = `${location.origin}${location.pathname}`;
     const h1 = document.querySelector('h1.page-header, .content-with-cd h1, h1');
     let title = (h1?.textContent || document.title || '')
-      .replace(/☆\s*В избранное|★\s*В избранном|✓\s*В автоподнятии|\+\s*В автоподнятие|☆|★|В избранн[а-я]+/gi, '')
+      .replace(/☆\s*В избранное|★\s*В избранном|✓\s*В автоподнятии|\+\s*В автоподнятие|⏸\s*Автоподнятие выкл|⏳\s*Поднимаем\.{0,3}|☆|★|В избранн[а-я]+/gi, '')
       .replace(/\s*\/\s*FunPay.*$/i, '')
       .replace(/\s+/g, ' ')
       .trim();

@@ -92,10 +92,22 @@ const DEFAULT_SETTINGS = {
   logs: []
 };
 
+function dedupeNodes(nodes) {
+  const map = new Map();
+  for (const n of Array.isArray(nodes) ? nodes : []) {
+    if (!n || !n.nodeId) continue;
+    const key = String(n.nodeId);
+    const prev = map.get(key);
+    map.set(key, prev ? { ...prev, ...n, gameId: n.gameId || prev.gameId || '' } : { ...n });
+  }
+  return Array.from(map.values());
+}
+
 async function getSettings() {
   const data = await chrome.storage.local.get('fphSettings');
   const saved = data.fphSettings || {};
   const merged = mergeDefaults(DEFAULT_SETTINGS, saved);
+  merged.autoRaise.nodes = dedupeNodes(merged.autoRaise.nodes);
   // Auto-populate default public Supabase Club endpoint if saved config had empty strings
   if (!merged.club.supabaseUrl && DEFAULT_SETTINGS.club.supabaseUrl) {
     merged.club.supabaseUrl = DEFAULT_SETTINGS.club.supabaseUrl;
@@ -139,22 +151,212 @@ async function appendLog(text, type = 'info') {
 
 async function syncAutoRaiseAlarm(settings) {
   await chrome.alarms.clear(ALARM_AUTO_RAISE);
-  if (settings.autoRaise.enabled) {
-    const periodInMinutes = Math.max(1, Number(settings.autoRaise.intervalMinutes) || 15);
-    const nextAt = Number(settings.autoRaise.nextRaiseAt) || 0;
-    const useSmart = settings.autoRaise.smartCooldown !== false && nextAt > Date.now() + 10000;
-    if (useSmart) {
-      chrome.alarms.create(ALARM_AUTO_RAISE, {
-        when: nextAt,
-        periodInMinutes
-      });
-    } else {
-      chrome.alarms.create(ALARM_AUTO_RAISE, {
-        delayInMinutes: periodInMinutes,
-        periodInMinutes
-      });
+  const nodes = dedupeNodes(settings?.autoRaise?.nodes);
+  if (!settings?.autoRaise?.enabled || !nodes.length) return;
+
+  const periodInMinutes = Math.max(1, Number(settings.autoRaise.intervalMinutes) || 15);
+  const nextAt = Number(settings.autoRaise.nextRaiseAt) || 0;
+  const now = Date.now();
+  const useSmart = settings.autoRaise.smartCooldown !== false && nextAt > now + 10000;
+
+  if (useSmart) {
+    chrome.alarms.create(ALARM_AUTO_RAISE, {
+      when: nextAt,
+      periodInMinutes
+    });
+  } else {
+    // Overdue or freshly enabled -> run quickly (~15s) instead of waiting 15 minutes
+    chrome.alarms.create(ALARM_AUTO_RAISE, {
+      delayInMinutes: 0.25,
+      periodInMinutes
+    });
+  }
+}
+
+function parseRaiseCooldownMsSW(msg) {
+  const raw = String(msg || '').toLowerCase();
+  if (!raw) return null;
+
+  let hours = 0;
+  let mins = 0;
+  let secs = 0;
+  let matched = false;
+
+  const hMatch = raw.match(/(\d+)\s*(?:ч(?:ас(?:а|ов)?)?\.?|h(?:our(?:s)?)?)/i);
+  if (hMatch) {
+    hours = parseInt(hMatch[1], 10);
+    matched = true;
+  }
+  const mMatch = raw.match(/(\d+)\s*(?:мин(?:ут(?:у|ы)?)?\.?|m(?:in(?:ute(?:s)?)?)?)/i);
+  if (mMatch) {
+    mins = parseInt(mMatch[1], 10);
+    matched = true;
+  }
+  const sMatch = raw.match(/(\d+)\s*(?:сек(?:унд(?:у|ы)?)?\.?|s(?:ec(?:ond(?:s)?)?)?)/i);
+  if (sMatch) {
+    secs = parseInt(sMatch[1], 10);
+    matched = true;
+  }
+
+  if (!hMatch && /(?:через|подождите|ещ[её]|wait)\s+(?:an?\s+)?(?:час|hour)(?![а-яa-z])/i.test(raw)) {
+    hours = 1;
+    matched = true;
+  }
+  if (!mMatch && /(?:через|подождите|ещ[её]|wait)\s+(?:a\s+)?(?:минут[уы]|minute)(?![а-яa-z])/i.test(raw)) {
+    mins = 1;
+    matched = true;
+  }
+  if (!matched && /(?:меньше\s+минут|несколько\s+секунд|less\s+than\s+a\s+minute|few\s+seconds)/i.test(raw)) {
+    secs = 55;
+    matched = true;
+  }
+
+  if (!matched) return null;
+  const totalMs = (hours * 3600 + mins * 60 + secs) * 1000;
+  return totalMs > 0 ? totalMs : null;
+}
+
+function extractModalRaiseDataSW(modalHtml) {
+  if (!modalHtml || typeof modalHtml !== 'string') return { nodeIds: [], gameId: '', nodeId: '' };
+  const nodeIds = [];
+  const checkedIds = [];
+  const inputRe = /<input\b[^>]*>/gi;
+  let m;
+  while ((m = inputRe.exec(modalHtml)) !== null) {
+    const tag = m[0];
+    if (!/type\s*=\s*["']?checkbox["']?/i.test(tag)) continue;
+    const valMatch = tag.match(/value\s*=\s*["']?(\d+)["']?/i);
+    if (!valMatch) continue;
+    const id = valMatch[1];
+    if (!nodeIds.includes(id)) nodeIds.push(id);
+    if (/\bchecked\b/i.test(tag) && !checkedIds.includes(id)) checkedIds.push(id);
+  }
+  const gMatch = modalHtml.match(/data-game\s*=\s*["'](\d+)["']/i);
+  const nMatch = modalHtml.match(/data-node\s*=\s*["'](\d+)["']/i);
+  return {
+    nodeIds: checkedIds.length ? checkedIds : nodeIds,
+    gameId: gMatch ? gMatch[1] : '',
+    nodeId: nMatch ? nMatch[1] : ''
+  };
+}
+
+async function resolveGameIdSW(node) {
+  if (node.gameId) return String(node.gameId);
+  try {
+    const url = node.url || `https://funpay.com/lots/${node.nodeId}/trade`;
+    const res = await fetch(url, { credentials: 'include' });
+    if (!res.ok) return '';
+    const html = await res.text();
+    const gm = html.match(/js-lot-raise[^>]*data-game\s*=\s*["'](\d+)["']|data-game\s*=\s*["'](\d+)["'][^>]*js-lot-raise/i) ||
+      html.match(/data-game\s*=\s*["'](\d+)["']/i);
+    return gm ? (gm[1] || gm[2] || '') : '';
+  } catch (_) {
+    return '';
+  }
+}
+
+async function postRaiseSW(params) {
+  const res = await fetch('https://funpay.com/lots/raise', {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+      'X-Requested-With': 'XMLHttpRequest',
+      Accept: 'application/json, text/javascript, */*; q=0.01'
+    },
+    body: params.toString()
+  });
+  const text = await res.text();
+  let json = null;
+  try {
+    json = JSON.parse(text);
+  } catch (_) {}
+  return { ok: res.ok, status: res.status, json, text };
+}
+
+async function raiseSingleNodeDirectSW(node) {
+  const gameId = await resolveGameIdSW(node);
+  const body = new URLSearchParams();
+  if (gameId) body.set('game_id', String(gameId));
+  body.set('node_id', String(node.nodeId));
+
+  let resp = await postRaiseSW(body);
+  let json = resp.json;
+
+  // FunPay multi-category modal (e.g. multiple categories under the same game)
+  if (json && json.modal) {
+    const modalData = extractModalRaiseDataSW(json.modal);
+    const ids = modalData.nodeIds.length ? modalData.nodeIds : [String(node.nodeId)];
+    const body2 = new URLSearchParams();
+    const effGame = modalData.gameId || gameId;
+    const effNode = modalData.nodeId || String(node.nodeId);
+    if (effGame) body2.set('game_id', String(effGame));
+    body2.set('node_id', String(effNode));
+    for (const nid of ids) body2.append('node_ids[]', String(nid));
+    resp = await postRaiseSW(body2);
+    json = resp.json;
+  }
+
+  if (resp.ok && json && !json.modal && !json.error) {
+    return {
+      raised: true,
+      gameId,
+      msg: json.msg || 'Лоты подняты',
+      cooldownMs: 4 * 3600 * 1000 + 45 * 1000
+    };
+  }
+
+  const msg = json?.msg || (resp.status === 401 || resp.status === 403 ? 'Требуется вход на FunPay' : `Ответ сервера (${resp.status})`);
+  const parsedCd = parseRaiseCooldownMsSW(msg);
+  return {
+    raised: false,
+    gameId,
+    msg,
+    cooldownMs: parsedCd ? parsedCd + 15000 : null
+  };
+}
+
+async function runDirectAutoRaiseInSW(nodes) {
+  if (!nodes.length) {
+    return {
+      ok: false,
+      raisedCount: 0,
+      message: 'Нет разделов для поднятия. Откройте /lots/.../trade и нажмите «+ В автоподнятие».'
+    };
+  }
+  let raisedCount = 0;
+  const details = [];
+  let minCooldownMs = null;
+  const resolvedGames = {};
+
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i];
+    try {
+      const result = await raiseSingleNodeDirectSW(node);
+      if (result.gameId) resolvedGames[String(node.nodeId)] = result.gameId;
+      if (result.raised) {
+        raisedCount++;
+        details.push(`${node.title}: поднято`);
+      } else {
+        details.push(`${node.title}: ${result.msg}`);
+      }
+      if (result.cooldownMs && (minCooldownMs === null || result.cooldownMs < minCooldownMs)) {
+        minCooldownMs = result.cooldownMs;
+      }
+    } catch (_) {
+      details.push(`${node.title}: ошибка запроса`);
+    }
+    if (i < nodes.length - 1) {
+      await new Promise((r) => setTimeout(r, 1200));
     }
   }
+
+  const nextRaiseAt = minCooldownMs ? Date.now() + minCooldownMs : null;
+  const summary =
+    raisedCount > 0
+      ? `Поднято разделов: ${raisedCount} из ${nodes.length}.`
+      : `Поднятие не выполнено (${details[0] || 'таймаут ещё не прошёл'}).`;
+  return { ok: raisedCount > 0, raisedCount, message: summary, nextRaiseAt, details, resolvedGames };
 }
 
 async function translateTextViaGoogle(text, targetLang) {
@@ -169,53 +371,75 @@ async function translateTextViaGoogle(text, targetLang) {
   return { translated, detectedLang: data?.[2] || 'auto' };
 }
 
-async function triggerAutoRaiseOnTabs(manual = false) {
+async function triggerAutoRaiseOnTabs(manual = false, overrideNodes = null) {
   const settings = await getSettings();
   if (!manual && !settings.autoRaise.enabled) return { ok: false, reason: 'disabled' };
 
+  const targetNodes = dedupeNodes(overrideNodes || settings.autoRaise.nodes || []);
   const tabs = await chrome.tabs.query({ url: 'https://funpay.com/*' });
-  if (!tabs.length) {
-    const msg = 'Нет открытых вкладок FunPay для поднятия лотов.';
-    await appendLog(msg, 'warn');
-    settings.autoRaise.lastRunAt = Date.now();
-    settings.autoRaise.lastResult = msg;
-    await saveSettings(settings);
-    return { ok: false, message: msg };
-  }
 
-  // Prefer a trade page tab if open, otherwise use the first FunPay tab
-  const targetTab = tabs.find(t => t.url && t.url.includes('/trade')) || tabs[0];
-
-  try {
-    const response = await chrome.tabs.sendMessage(targetTab.id, {
-      type: 'FPH_RUN_AUTO_RAISE',
-      nodes: settings.autoRaise.nodes || []
+  // Prefer live (non-discarded) /trade tabs, then active FunPay tabs, then any live FunPay tab
+  const liveTabs = tabs
+    .filter((t) => t.id && !t.discarded && t.status !== 'unloaded')
+    .sort((a, b) => {
+      const aScore = (a.url?.includes('/trade') ? 4 : 0) + (a.active ? 2 : 0);
+      const bScore = (b.url?.includes('/trade') ? 4 : 0) + (b.active ? 2 : 0);
+      return bScore - aScore;
     });
 
-    const summary = response?.message || 'Запрос на поднятие отправлен.';
-    settings.autoRaise.lastRunAt = Date.now();
-    settings.autoRaise.lastResult = summary;
-    if (response?.nextRaiseAt && Number(response.nextRaiseAt) > Date.now()) {
-      settings.autoRaise.nextRaiseAt = Number(response.nextRaiseAt);
-    }
-    await saveSettings(settings);
-    await syncAutoRaiseAlarm(settings);
-    await appendLog(summary, response?.ok ? 'success' : 'warn');
-
-    if (settings.notifications.enabled && settings.notifications.onAutoRaise && response?.raisedCount > 0) {
-      chrome.notifications.create({
-        type: 'basic',
-        iconUrl: chrome.runtime.getURL('icons/icon128.png'),
-        title: 'FunPay Helper — Автоподнятие',
-        message: summary
+  let response = null;
+  for (const tab of liveTabs) {
+    try {
+      const res = await chrome.tabs.sendMessage(tab.id, {
+        type: 'FPH_RUN_AUTO_RAISE',
+        nodes: targetNodes
       });
+      if (res && typeof res === 'object') {
+        response = res;
+        break;
+      }
+    } catch (_) {
+      // Tab might be sleeping/frozen or pre-init — try next live tab
     }
-    return response || { ok: true, message: summary };
-  } catch (err) {
-    const msg = 'Не удалось связаться со вкладкой FunPay. Обновите страницу FunPay.';
-    await appendLog(msg, 'error');
-    return { ok: false, message: msg };
   }
+
+  // Fallback: execute directly from the MV3 service worker (works even if all FunPay tabs are closed or sleeping!)
+  if (!response) {
+    response = await runDirectAutoRaiseInSW(targetNodes);
+  }
+
+  const fresh = await getSettings();
+  if (response?.resolvedGames) {
+    for (const n of fresh.autoRaise.nodes) {
+      const gid = response.resolvedGames[String(n.nodeId)];
+      if (gid && !n.gameId) n.gameId = gid;
+    }
+  }
+
+  const summary = response?.message || 'Запрос на поднятие отправлен.';
+  fresh.autoRaise.lastRunAt = Date.now();
+  fresh.autoRaise.lastResult = summary;
+  if (response?.nextRaiseAt && Number(response.nextRaiseAt) > Date.now()) {
+    fresh.autoRaise.nextRaiseAt = Number(response.nextRaiseAt);
+  } else if (response?.raisedCount > 0) {
+    fresh.autoRaise.nextRaiseAt = Date.now() + 4 * 3600 * 1000 + 45 * 1000;
+  } else if (!fresh.autoRaise.nextRaiseAt || fresh.autoRaise.nextRaiseAt <= Date.now()) {
+    // Clear expired nextRaiseAt so periodic fallback retries cleanly
+    fresh.autoRaise.nextRaiseAt = Date.now() + Math.max(5, Number(fresh.autoRaise.intervalMinutes) || 15) * 60 * 1000;
+  }
+  await saveSettings(fresh);
+  await syncAutoRaiseAlarm(fresh);
+  await appendLog(summary, response?.ok ? 'success' : 'warn');
+
+  if (fresh.notifications.enabled && fresh.notifications.onAutoRaise && response?.raisedCount > 0) {
+    chrome.notifications.create({
+      type: 'basic',
+      iconUrl: chrome.runtime.getURL('icons/icon128.png'),
+      title: 'FunPay Helper — Автоподнятие',
+      message: summary
+    });
+  }
+  return response || { ok: true, message: summary };
 }
 
 chrome.runtime.onInstalled.addListener(async () => {
@@ -240,14 +464,17 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
   if (area === 'local' && changes.fphSettings) {
     const oldAR = changes.fphSettings.oldValue?.autoRaise || {};
     const newAR = changes.fphSettings.newValue?.autoRaise || {};
-    // Re-create the alarm only when enable flag or interval changed (not on every log write)
+    const oldNodeIds = (oldAR.nodes || []).map((n) => String(n?.nodeId || '')).join(',');
+    const newNodeIds = (newAR.nodes || []).map((n) => String(n?.nodeId || '')).join(',');
     if (
       oldAR.enabled !== newAR.enabled ||
       oldAR.intervalMinutes !== newAR.intervalMinutes ||
       oldAR.smartCooldown !== newAR.smartCooldown ||
-      oldAR.nextRaiseAt !== newAR.nextRaiseAt
+      oldAR.nextRaiseAt !== newAR.nextRaiseAt ||
+      oldNodeIds !== newNodeIds
     ) {
       const newSettings = mergeDefaults(DEFAULT_SETTINGS, changes.fphSettings.newValue || {});
+      newSettings.autoRaise.nodes = dedupeNodes(newSettings.autoRaise.nodes);
       await syncAutoRaiseAlarm(newSettings);
     }
   }
@@ -317,25 +544,60 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       const settings = await getSettings();
       const node = message.node;
       if (node && node.nodeId) {
-        const exists = settings.autoRaise.nodes.some(n => String(n.nodeId) === String(node.nodeId));
-        if (!exists) {
+        const idx = settings.autoRaise.nodes.findIndex((n) => String(n.nodeId) === String(node.nodeId));
+        if (idx >= 0) {
+          settings.autoRaise.nodes[idx] = {
+            ...settings.autoRaise.nodes[idx],
+            ...node,
+            gameId: node.gameId || settings.autoRaise.nodes[idx].gameId || ''
+          };
+        } else {
           settings.autoRaise.nodes.push(node);
-          await saveSettings(settings);
-          await appendLog(`Добавлен раздел для автоподнятия: ${node.title}`, 'success');
+        }
+        settings.autoRaise.nodes = dedupeNodes(settings.autoRaise.nodes);
+        // Clicking "+ В автоподнятие" automatically activates auto-raise!
+        settings.autoRaise.enabled = true;
+        await saveSettings(settings);
+        await syncAutoRaiseAlarm(settings);
+        await appendLog(`Добавлен раздел для автоподнятия: ${node.title}`, 'success');
+      }
+      sendResponse({ ok: true, enabled: settings.autoRaise.enabled, nodes: settings.autoRaise.nodes });
+      return;
+    }
+
+    if (message.type === 'FPH_ENSURE_RAISE_ALARM') {
+      const settings = await getSettings();
+      if (settings.autoRaise.enabled && settings.autoRaise.nodes.length) {
+        const existing = await chrome.alarms.get(ALARM_AUTO_RAISE);
+        const overdue = !settings.autoRaise.nextRaiseAt || settings.autoRaise.nextRaiseAt <= Date.now() - 30000;
+        if (!existing || overdue) {
+          await syncAutoRaiseAlarm(settings);
         }
       }
-      sendResponse({ ok: true, nodes: settings.autoRaise.nodes });
+      sendResponse({ ok: true });
       return;
     }
 
     if (message.type === 'FPH_SET_NEXT_RAISE') {
       const settings = await getSettings();
-      if (message.nextRaiseAt && Number(message.nextRaiseAt) > Date.now()) {
-        settings.autoRaise.nextRaiseAt = Number(message.nextRaiseAt);
-        settings.autoRaise.lastRunAt = Date.now();
-        if (message.summary) settings.autoRaise.lastResult = message.summary;
-        await saveSettings(settings);
-        await syncAutoRaiseAlarm(settings);
+      const now = Date.now();
+      const incoming = Number(message.nextRaiseAt) || 0;
+      if (incoming > now) {
+        const cur = Number(settings.autoRaise.nextRaiseAt) || 0;
+        if (message.replace || !cur || cur <= now || incoming < cur) {
+          settings.autoRaise.nextRaiseAt = incoming;
+        }
+      }
+      settings.autoRaise.lastRunAt = now;
+      if (message.summary) settings.autoRaise.lastResult = message.summary;
+      if (message.gameId && message.nodeId) {
+        const found = settings.autoRaise.nodes.find((n) => String(n.nodeId) === String(message.nodeId));
+        if (found && !found.gameId) found.gameId = String(message.gameId);
+      }
+      await saveSettings(settings);
+      await syncAutoRaiseAlarm(settings);
+      if (message.log && message.summary) {
+        await appendLog(message.summary, message.logLevel || 'info');
       }
       sendResponse({ ok: true, nextRaiseAt: settings.autoRaise.nextRaiseAt });
       return;
