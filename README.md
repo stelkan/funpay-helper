@@ -12,15 +12,19 @@
 - **Режим стримера (`Alt+P`)** — мгновенное размытие баланса, ников, номеров заказов и сообщений.
 - **Клуб FunPay Helper** — закрытый чат пользователей расширения, статусы онлайна, бесплатные стили ников и публичные баннеры профилей.
 
-## 🚀 Ручная установка (из GitHub Releases)
-1. Скачайте последний архив `funpay-helper-v*.zip` со страницы **[Releases](https://github.com/stelkan/funpay-helper/releases)** и распакуйте его в любую папку.
+## 🚀 Установка в 1 клик (рекомендуется)
+👉 **[Установить FunPay Helper из Chrome Web Store](https://chromewebstore.google.com/detail/gbalmbdiimiaimdogngdcejalfdaijnl)** *(работает в Google Chrome, Яндекс.Браузере, Microsoft Edge, Brave, Opera)*
+
+### Альтернатива: ручная установка (из GitHub Releases)
+1. Скачайте последний архив `funpay-helper-v*.zip` со страницы **[Releases](https://github.com/stelkan/funpay-helper/releases/latest)** и распакуйте его в любую папку.
 2. Откройте в браузере `chrome://extensions/` (или `edge://extensions/`).
 3. Включите **Режим разработчика** (Developer Mode) в правом верхнем углу.
 4. Нажмите **Загрузить распакованное расширение** (Load unpacked) и выберите распакованную папку.
 5. Откройте [funpay.com/helper](https://funpay.com/helper) — всё готово к работе!
 
-## 📢 Сообщество и обновления
+## 📢 Сообщество и бесплатные бонусы
 - **Telegram-канал и чат:** [t.me/funpayhelper_ext](https://t.me/funpayhelper_ext) — анонсы обновлений, предложения новых функций и поддержка.
+- **Бот активации бонусов:** [@funpayhelper_ext_bot](https://t.me/funpayhelper_ext_bot) — за подписку на канал автоматически открываются бесплатные анимированные эффекты ника (🌈 Радуга, 🔥 Пламя, ⚡ Кибер-глитч) и выбор значков профиля!
 
 ## 🔒 Приватность
 Все личные заметки CRM, шаблоны, черновики и настройки хранятся только локально в вашем браузере. Подробнее см. [Политику конфиденциальности](https://stelkan.github.io/funpay-helper/privacy.html) ([PRIVACY.md](PRIVACY.md)).
